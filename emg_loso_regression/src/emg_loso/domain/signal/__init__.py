@@ -9,6 +9,12 @@ from emg_loso.domain.signal.features import (
     extract_time_domain_features,
 )
 from emg_loso.domain.signal.filtering import apply_highpass_filter, design_highpass_sos
+from emg_loso.domain.signal.temporal import (
+    apply_causal_ema,
+    build_causal_ema_and_velocity,
+    build_causal_lag_features,
+    find_recording_segments,
+)
 from emg_loso.domain.signal.topography import (
     EXPECTED_FLAT_DIM,
     N_TOPOGRAPHIC_CHANNELS,

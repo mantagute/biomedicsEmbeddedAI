@@ -165,10 +165,14 @@ class SubjectDataset:
         if n_samples == 0:
             raise InvalidSignalShapeError(f"SubjectDataset '{self.subject}' cannot be empty.")
 
-        expected_flat_dim = N_EMG_CHANNELS * 3  # 384
-        if self.x_flat.ndim != 2 or self.x_flat.shape[1] != expected_flat_dim:
+        expected_flat_dim = N_EMG_CHANNELS * 3  # 384 (ou múltiplo 384*K com contexto temporal)
+        if (
+            self.x_flat.ndim != 2
+            or self.x_flat.shape[1] == 0
+            or (self.x_flat.shape[1] % expected_flat_dim) != 0
+        ):
             raise InvalidSignalShapeError(
-                f"Expected x_flat shape (N, {expected_flat_dim}), got {self.x_flat.shape}."
+                f"Expected x_flat shape (N, {expected_flat_dim}*K), got {self.x_flat.shape}."
             )
         if self.y_angles.ndim != 2 or self.y_angles.shape != (n_samples, N_DOFS):
             raise InvalidSignalShapeError(

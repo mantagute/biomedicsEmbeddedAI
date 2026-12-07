@@ -1,5 +1,10 @@
 """Camada `connectors/`: Adaptadores para frameworks de Deep Learning (Keras) e síntese HLS (`hls4ml`)."""
 
+from emg_loso.connectors.biomlp_connector import (
+    BioMLPRegressor,
+    BioMlpConfig,
+    split_edc_fds_features,
+)
 from emg_loso.connectors.cnn2d_connector import Cnn2dConfig, TopographicCNN2D
 from emg_loso.connectors.hls_export_connector import (
     FixedPointSpec,
@@ -17,6 +22,8 @@ from emg_loso.connectors.mlp_connector import DeepMLPRegressor, MlpConfig
 from emg_loso.connectors.ridge_connector import RidgeRegressor
 
 __all__ = [
+    "BioMLPRegressor",
+    "BioMlpConfig",
     "Cnn2dConfig",
     "DeepMLPRegressor",
     "FixedPointSpec",
@@ -32,4 +39,5 @@ __all__ = [
     "quantize_ap_fixed",
     "simulate_cnn2d_forward",
     "simulate_mlp_forward",
+    "split_edc_fds_features",
 ]
