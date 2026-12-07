@@ -50,6 +50,38 @@ class MlpConfig:
     seed: int = 42
 
 
+class _FlatBatchSequence(tf.keras.utils.Sequence):
+    """Gerador de lotes sob demanda para evitar cópia de 4.6+ GB do `validation_split`."""
+
+    def __init__(
+        self,
+        x: np.ndarray,
+        y: np.ndarray,
+        indices: np.ndarray,
+        batch_size: int,
+        shuffle: bool,
+        seed: int,
+    ) -> None:
+        self.x = x
+        self.y = y
+        self.indices = indices.copy()
+        self.batch_size = batch_size
+        self.shuffle = shuffle
+        self.rng = np.random.default_rng(seed)
+
+    def __len__(self) -> int:
+        return int(np.ceil(len(self.indices) / self.batch_size))
+
+    def __getitem__(self, idx: int) -> tuple[np.ndarray, np.ndarray]:
+        start = idx * self.batch_size
+        batch_idx = self.indices[start : start + self.batch_size]
+        return self.x[batch_idx], self.y[batch_idx]
+
+    def on_epoch_end(self) -> None:
+        if self.shuffle:
+            self.rng.shuffle(self.indices)
+
+
 class DeepMLPRegressor:
     """Implementação do contrato `AdaptableRegressorPort` usando MLP em Keras."""
 
@@ -91,8 +123,19 @@ class DeepMLPRegressor:
             loss="mse",
         )
 
+        n_samples = len(x_train)
+        all_idx = np.arange(n_samples)
         cb_list: list[callbacks.Callback] = []
-        if self.cfg.validation_split > 0.0 and len(x_train) > 100:
+        val_seq = None
+
+        if self.cfg.validation_split > 0.0 and n_samples > 100:
+            rng = np.random.default_rng(self.cfg.seed)
+            perm = rng.permutation(n_samples)
+            n_val = max(1, int(n_samples * self.cfg.validation_split))
+            val_idx, train_idx = perm[:n_val], perm[n_val:]
+            val_seq = _FlatBatchSequence(
+                x_train, y_train, val_idx, batch_size=1024, shuffle=False, seed=self.cfg.seed
+            )
             cb_list.append(
                 callbacks.EarlyStopping(
                     monitor="val_loss",
@@ -100,15 +143,23 @@ class DeepMLPRegressor:
                     restore_best_weights=True,
                 )
             )
+        else:
+            train_idx = all_idx
 
-        self.model.fit(
+        train_seq = _FlatBatchSequence(
             x_train,
             y_train,
-            epochs=self.cfg.epochs,
+            train_idx,
             batch_size=self.cfg.batch_size,
-            validation_split=self.cfg.validation_split,
-            callbacks=cb_list,
             shuffle=True,
+            seed=self.cfg.seed,
+        )
+
+        self.model.fit(
+            train_seq,
+            validation_data=val_seq,
+            epochs=self.cfg.epochs,
+            callbacks=cb_list,
             verbose=0,
         )
 

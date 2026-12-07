@@ -8,13 +8,19 @@ emg_hls4ml_mvp/data/raw/*
 emg_hls4ml_mvp/data/processed/*
 !emg_hls4ml_mvp/data/processed/.gitkeep
 emg_loso_regression/data/
+emg_loso_regression/results/*/folds/
+emg_loso_regression/results/figures/*.png
+emg_loso_regression/results/figures/*.pdf
 *.npz
+*.tmp.json
 
 # Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+*.egg-info/
+.pytest_cache/
 
 # Jupyter
 .ipynb_checkpoints/

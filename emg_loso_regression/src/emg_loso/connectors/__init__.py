@@ -14,6 +14,7 @@ from emg_loso.connectors.hls_export_connector import (
     simulate_mlp_forward,
 )
 from emg_loso.connectors.mlp_connector import DeepMLPRegressor, MlpConfig
+from emg_loso.connectors.ridge_connector import RidgeRegressor
 
 __all__ = [
     "Cnn2dConfig",
@@ -22,6 +23,7 @@ __all__ = [
     "FoldedLayerWeights",
     "MlpConfig",
     "QuantizationReport",
+    "RidgeRegressor",
     "TopographicCNN2D",
     "export_weights_to_hls_header",
     "extract_folded_cnn2d_layers",
