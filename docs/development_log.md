@@ -266,3 +266,57 @@ Abaixo está o roteiro passo a passo que seguiremos, validando cada bloco antes 
 #### Passo 5 — Geração dos Resultados do Artigo e Exportação FPGA (`hls4ml`)
 1. Tabelas comparativas Zero-Shot vs. Personalizado (equivalente à Tabela II do artigo) e gráficos de ganho por participante (equivalente à Figura 2) e curvas temporais reais vs. preditas dos 5 dedos.
 2. Conversão do modelo treinado para ponto fixo (`fixed<16,6>`, `fixed<12,4>`, `fixed<8,4>`) e extração dos relatórios de síntese para a Zybo Z7-20.
+
+
+---
+
+## 4. Fase 3: Resultados Oficiais LOSO ($N=21$), Lições de FPGA e Evolução com Viés Biomédico (Nov–Dez 2026)
+
+### 4.1 Benchmark Completo dos 21 Sujeitos (Linha de Base / Estudo de Ablação)
+
+Todos os 21 sujeitos (`Sub001`–`Sub021`) foram extraídos do SSD externo para cache local causal (`data/cache_hw_causal/*.npz`, `4,7 GB`, excluindo `Sub017_3_05_450_1`) e avaliados no protocolo **LOSO ($K=21$ folds, 5 dedos simultâneos)** via [`scripts/run_loso_benchmark.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_loso_benchmark.py). As tabelas e figuras oficiais (300 DPI, PNG/PDF) foram geradas em `emg_loso_regression/results/figures/` por [`scripts/plot_loso_results.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/plot_loso_results.py).
+
+| Modelo | Regime | RMSE (°) | NRMSE (%) | MAE (°) | $R^2$ | Pearson $r$ |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `Ridge (Linear)` | Zero-Shot | `32.60 ± 11.24` | `26.88 ± 9.05` | `25.47 ± 7.55` | `-0.889 ± 1.705` | `0.499 ± 0.186` |
+| `DeepMLP (128-64)` | Zero-Shot | `26.44 ± 5.44` | `21.70 ± 5.13` | `20.65 ± 4.03` | `-0.138 ± 0.791` | `0.603 ± 0.187` |
+| `TopographicCNN2D (GAP)` | Zero-Shot | `26.44 ± 3.93` | `21.66 ± 5.15` | `20.99 ± 3.83` | `-0.121 ± 0.848` | `0.599 ± 0.127` |
+| `Ridge (Linear)` | Personalizado | `18.44 ± 4.81` | `14.44 ± 2.78` | `13.98 ± 2.52` | `0.560 ± 0.175` | `0.801 ± 0.055` |
+| `DeepMLP (128-64)` | Personalizado | `18.57 ± 3.40` | `14.66 ± 1.83` | `13.95 ± 2.02` | `0.552 ± 0.113` | `0.788 ± 0.041` |
+| `TopographicCNN2D (GAP)` | Personalizado | `20.09 ± 3.02` | `15.90 ± 1.63` | `15.23 ± 2.02` | `0.480 ± 0.088` | `0.738 ± 0.044` |
+
+**Achados científicos e de engenharia registrados para o artigo:**
+1. **Reprodução do *Thumb Penalty* (Molinari & Elias, 2026 §17.3):** No regime personalizado, os dedos com maior SNR sob as matrizes EDC/FDS lideram — `middle_z` (`DeepMLP`: $R^2 = 0.670 \pm 0.085$, $r = 0.830$) e `ring_z` (`Ridge`: $R^2 = 0.656 \pm 0.229$, $r = 0.839$) — enquanto `thumb_z` apresenta o menor desempenho ($R^2 = 0.308$ no `Ridge`, $0.274$ na `DeepMLP`) por depender de musculatura tenar/intrínseca fora da grade do antebraço.
+2. **Ganho em Zero-Shot e Estabilidade:** Tanto `DeepMLP` quanto `TopographicCNN2D` reduziram o RMSE Zero-Shot em **$-6.16^\circ$** e elevaram o $R^2$ em **$+0.768$** frente ao `Ridge`, reduzindo fortemente a variância inter-sujeitos (inclusive no outlier `Sub019`, que saltou de $R^2 = -0.116$ no `Ridge` para $+0.260$ na `DeepMLP` e $+0.382$ na `CNN2D`).
+3. **Qualidade de Dados e Engenharia de Execução:**
+   * A varredura nos `3.524.500` exemplos revelou `4/168.000` janelas com `NaN` em `y_angles` no `Sub010` (`task 7, rep 2`, compatível com 40 ms de oclusão de marcadores Vicon), tratadas sem cópia via `_filter_finite_rows` em [`loso_controller.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/controllers/loso_controller.py).
+   * Para rodar 21 folds de `3,36M` amostras sem estourar 16 GB de RAM (`exit code 137`), o runner passou a executar cada fold em **subprocesso isolado** com **checkpoint atômico em JSON** (`results/<modelo>/folds/`), `FeatureStandardizer(..., inplace=True)` e equações normais em blocos no `_RidgeBaseline`.
+
+---
+
+### 4.2 Quantização Bit-Accurate e Decisão por Vitis HLS Manual (sem `hls4ml`)
+
+Através do conector [`hls_export_connector.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/connectors/hls_export_connector.py), validamos a trilha direta para FPGA:
+
+* **Equivalência do *BatchNormalization Folding*:** erro máximo absoluto entre `Keras` e inferência *folded* em NumPy puro de `6.87e-05` (`DeepMLP`) e `8.01e-05` (`TopographicCNN2D`).
+* **Achado Crítico de Faixa Dinâmica (`ap_fixed<16, 6>` vs. `ap_fixed<16, 8>`):**
+  * Em `ap_fixed<16, 6>` (`[-32, +32)`), embora nenhum peso tenha saturado (`max_w = 23.30`), as ativações/saídas angulares (que atingem $\sim 120^\circ$) saturaram em $32^\circ$, derrubando o $R^2$ de `0.7218` (`float32`) para **`0.3048`** (`RMSE = 25.30°`).
+  * Em **`ap_fixed<16, 8>`** (`[-128, +128)`), o modelo manteve **`R² = 0.7239` (`RMSE = 16.10°`)** — **0% de degradação** frente ao `float32`.
+* **Decisão por HLS C++ Manual:** Conforme as lições de `embeddedAIStudyNotes.md`, geradores automáticos como `hls4ml` tendem a criar RTL genérico com consumo excessivo de DSPs/BRAMs em FPGAs restritas (Zybo Z7-20). Construímos o kernel C++ modular e sintetizável em [`hls/topographic_cnn2d.hpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/topographic_cnn2d.hpp), [`hls/topographic_cnn2d.cpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/topographic_cnn2d.cpp) e [`hls/tb_topographic_cnn2d.cpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/tb_topographic_cnn2d.cpp) com acumuladores `ap_fixed<32, 16>` e `#pragma HLS PIPELINE II=1`.
+
+---
+
+### 4.3 Tomada de Decisão Estratégica (Dezembro/2026): Viés Biomédico Aplicado na Regressão (`BioMLP`)
+
+**Contexto Estratégico para o Artigo:**
+* O problema de **classificação discreta de gestos** em HD-sEMG já apresenta teto saturado ($>95\text{–}99\%$ de acurácia e latência sub-ms com modelos simples). O verdadeiro diferencial científico e clínico está na **regressão cinemática contínua Multi-DoF**, integrando **viés indutivo biomédico** diretamente na arquitetura (em diálogo com a abordagem fisiológica de Molinari & Elias, 2026).
+
+**Diagnóstico Empírico que Fundamenta o Próximo Passo:**
+1. **Prova negativa do `GlobalAveragePooling2D`:** A `TopographicCNN2D` atingiu `R² = 0.763` intra-sujeito (`Sub001`), mas caiu para `0.480` no LOSO personalizado (abaixo de `Ridge` `0.560` e `DeepMLP` `0.552`). O motivo é fisiológico: o `GAP` impõe invariância à translação e apaga a localização espacial $4\times 4$ dos compartimentos musculares, quando no antebraço **a posição espacial é a identidade anatômica do dedo**.
+2. **Por que evoluir a `DeepMLP` com Viés Biomédico (`BioMLPRegressor`):**
+   * A `DeepMLP` já entrega o melhor compromisso entre **estabilidade inter-sujeitos (`SD R² = 0.113`)**, **ganho de Zero-Shot** e **simplicidade em FPGA** (100% blocos `Dense -> BN -> ReLU`, sem custo de *line buffers* de `Conv2D`).
+   * Podemos injetar dois vieses biomédicos de alto impacto **reaproveitando 100% do cache `.npz` atual (sem reconectar o SSD) e sem alterar o núcleo `LosoController`**:
+     1. **Viés Anatômico — `Dual-Stream` Agonista/Antagonista (`EDC` vs. `FDS`):** Em vez de misturar os 384 atributos na entrada, separar explicitamente o **Ramo Extensor (`EDC`, 192 features, canais 0–63)** e o **Ramo Flexor (`FDS`, 192 features, canais 64–127)** em sub-redes densas paralelas antes da fusão (`Concat -> Dense(64) -> RegressionHead(5)`), preservando a topografia de cada grupo muscular.
+     2. **Viés Biomecânico Temporal — Atraso Eletromecânico (EMD) e Inércia Cinemática:** Em vez de regredir cada janela de `150 ms` isoladamente (`x(t) -> y(t)`), fornecer contexto causal curto das janelas recentes (`[x(t), x(t-\Delta), ...]` respeitando estritamente fronteiras de gravação de `3.500` amostras) para capturar velocidade de recrutamento, histerese (flexão vs. extensão) e suavidade inercial dos dedos — implementável na FPGA com apenas um pequeno *shift register* em BRAM.
+3. **Papel na Narrativa do Artigo (Estudo de Ablação):**
+   * `Ridge` (`0.560`) $\rightarrow$ `DeepMLP` (`0.552`, menor SD e melhor Zero-Shot) $\rightarrow$ `CNN2D + GAP` (`0.480`, demonstração empírica da perda espacial por GAP) $\rightarrow$ **`BioMLP` (`Dual-Stream EDC/FDS` + Contexto Temporal Causal)**, medindo passo a passo o ganho real de cada viés biomédico sob a mesma régua LOSO e mantendo compatibilidade direta com `ap_fixed<16, 8>` na FPGA.
