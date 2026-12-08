@@ -18,7 +18,9 @@ import pandas as pd
 MODEL_LABELS = {
     "ridge": "Ridge (Linear)",
     "mlp": "DeepMLP (128-64)",
-    "cnn2d": "TopographicCNN2D",
+    "cnn2d": "TopographicCNN2D (GAP)",
+    "ridge_temporal": "Ridge-Temporal",
+    "biomlp_temporal": "BioMLP-Temporal",
 }
 DOF_ORDER = ["thumb_z", "index_z", "middle_z", "ring_z", "little_z"]
 DOF_LABELS = ["Thumb", "Index", "Middle", "Ring", "Little"]
@@ -165,7 +167,7 @@ def plot_per_finger(df_fingers: pd.DataFrame, out_dir: Path) -> None:
     models = list(pers["model_label"].unique())
     x = np.arange(len(DOF_ORDER))
     width = 0.8 / max(1, len(models))
-    colors = ["#64748b", "#2563eb", "#059669"]
+    colors = ["#94a3b8", "#3b82f6", "#f59e0b", "#475569", "#059669"]
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), dpi=300)
     for ax, (col, ylabel) in zip(axes, [("r2", "Personalized R² ↑"), ("rmse_deg", "Personalized RMSE (°) ↓")]):
@@ -198,8 +200,8 @@ def plot_per_subject(df_folds: pd.DataFrame, out_dir: Path) -> None:
     subjects = sorted(pers["target_subject"].unique())
     models = list(pers["model_label"].unique())
     x = np.arange(len(subjects))
-    markers = ["o", "s", "^"]
-    colors = ["#64748b", "#2563eb", "#059669"]
+    markers = ["o", "s", "^", "D", "P"]
+    colors = ["#94a3b8", "#3b82f6", "#f59e0b", "#475569", "#059669"]
 
     fig, ax = plt.subplots(figsize=(13, 4.2), dpi=300)
     for i, m in enumerate(models):

@@ -42,6 +42,28 @@ def find_recording_segments(
     return [(int(s), int(e)) for s, e in zip(starts, ends)]
 
 
+def compute_causal_lag_indices(
+    task_ids: np.ndarray,
+    rep_ids: np.ndarray,
+    freq_codes: np.ndarray,
+    lags: Sequence[int] = (5, 10),
+) -> np.ndarray:
+    """Retorna matriz `int32` `(N, len(lags))` com índices causais clamped por gravação.
+
+    Permite montar `[x(t), x(t-d1), x(t-d2)]` sob demanda por lote (zero cópia de 15+ GB).
+    """
+    n = len(task_ids)
+    out = np.empty((n, len(lags)), dtype=np.int32)
+    segments = find_recording_segments(task_ids, rep_ids, freq_codes)
+    for k, lag in enumerate(lags):
+        if lag <= 0:
+            raise ValueError(f"Lag causal deve ser > 0; recebido {lag}.")
+        for start, end in segments:
+            seg_len = end - start
+            out[start:end, k] = np.maximum(0, np.arange(seg_len, dtype=np.int32) - lag) + start
+    return out
+
+
 def build_causal_lag_features(
     x: np.ndarray,
     task_ids: np.ndarray,

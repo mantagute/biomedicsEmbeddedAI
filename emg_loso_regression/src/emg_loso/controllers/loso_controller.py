@@ -21,9 +21,11 @@ from typing import Callable, Sequence
 
 import numpy as np
 
+from emg_loso.config import TEST_REPS
 from emg_loso.controllers.metrics import RegressionMetrics, compute_regression_metrics
 from emg_loso.domain.entities import FoldPartition
 from emg_loso.domain.ports import AdaptableRegressorPort, SubjectCacheRepositoryPort
+from emg_loso.domain.signal.temporal import apply_causal_ema
 
 
 class FeatureStandardizer:
@@ -174,6 +176,7 @@ class LosoController:
         self,
         partition: FoldPartition,
         model_factory: Callable[[], AdaptableRegressorPort],
+        output_ema_alpha: float | None = None,
     ) -> FoldEvaluationResult:
         """Executa 1 fold completo do protocolo LOSO (Zero-Shot -> Head-TL)."""
         # 1. Carregar e concatenar os sujeitos de origem com alocação única (evita pico de 2x RAM)
@@ -206,7 +209,15 @@ class LosoController:
         # 2. Carregar o sujeito held-out separado em calibração (rep0+1) e teste (rep2)
         target_ds = self.cache_repo.load_subject(partition.target_subject)
         x_calib, y_calib = _filter_finite_rows(*target_ds.get_calibration_split())
-        x_test, y_test = _filter_finite_rows(*target_ds.get_test_split())
+        test_rep_mask = np.isin(target_ds.rep_ids, TEST_REPS)
+        x_test_raw = target_ds.x_flat[test_rep_mask]
+        y_test_raw = target_ds.y_angles[test_rep_mask]
+        finite_test = np.isfinite(x_test_raw).all(axis=1) & np.isfinite(y_test_raw).all(axis=1)
+        x_test = x_test_raw[finite_test]
+        y_test = y_test_raw[finite_test]
+        test_tasks = target_ds.task_ids[test_rep_mask][finite_test]
+        test_reps = target_ds.rep_ids[test_rep_mask][finite_test]
+        test_freqs = target_ds.freq_codes[test_rep_mask][finite_test]
 
         # 3. Barreira de normalização: StandardScaler ajustado APENAS nos sujeitos de treino
         scaler = FeatureStandardizer()
@@ -222,6 +233,10 @@ class LosoController:
 
         # 5. Avaliação A: Zero-Shot (sem olhar para nenhum dado do sujeito alvo)
         y_pred_zs = model.predict(x_test_scaled)
+        if output_ema_alpha is not None:
+            y_pred_zs = apply_causal_ema(
+                y_pred_zs, test_tasks, test_reps, test_freqs, alpha=output_ema_alpha
+            )
         zs_metrics = compute_regression_metrics(y_test, y_pred_zs)
 
         # 6. Adaptação da Cabeça Linear (Personalização usando apenas rep0 + rep1)
@@ -229,6 +244,10 @@ class LosoController:
 
         # 7. Avaliação B: Personalizado (no mesmo rep2 intocado)
         y_pred_pers = model.predict(x_test_scaled)
+        if output_ema_alpha is not None:
+            y_pred_pers = apply_causal_ema(
+                y_pred_pers, test_tasks, test_reps, test_freqs, alpha=output_ema_alpha
+            )
         pers_metrics = compute_regression_metrics(y_test, y_pred_pers)
 
         return FoldEvaluationResult(

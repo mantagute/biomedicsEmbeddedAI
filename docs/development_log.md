@@ -378,3 +378,43 @@ Para separar o ganho do sinal temporal (`Lags 50/100ms + OutEMA 0.25`) do ganho 
 - **`BioMLP-Temporal`** domina a fronteira de Pareto: maior $R^2$ personalizado (`0.6501`), menor RMSE (`16.73°`), menor variância inter-sujeitos (`±0.035`, metade do `Ridge-Temporal`), Zero-Shot competitivo e arquitetura 100% `Dense -> BN -> ReLU` + `OutEMA (>> 2)` ideal para Vitis HLS.
 - **`Ridge-Temporal` (`5.765` params)** complementa a fronteira como o extremo de menor custo de hardware (porém sem capacidade Zero-Shot).
 - **`DualStream-CNN2D (no-GAP)` (`13.101` params)** confirmou a recuperação ao remover o `GAP` (`0.5745` vs. `0.480`), mas ficou abaixo dos outros dois na personalização e com maior custo de controle 2D em HLS.
+
+
+#### Etapa 3 — Validação Hardware-Aware no PC (*BN Folding* + Simulação `ap_fixed<W, I>`)
+
+Validamos os dois modelos vencedores da Fronteira de Pareto em [`hls_export_connector.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/connectors/hls_export_connector.py) sobre `Sub001` (`Lags 50/100ms + OutEMA α=0.25`):
+
+| Modelo | Erro Máx. BN Folding | Precisão | Saturação (`max_w`) | $R^2$ | RMSE (°) |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| **`BioMLP-Temporal`** | `8.39e-05` | `float32` | — | `0.7061` | `16.77°` |
+| **`BioMLP-Temporal`** | `8.39e-05` | **`ap_fixed<16, 8>`** | `0 / 31.157` (`3.07`) | **`0.7018`** | **`16.86°`** |
+| **`BioMLP-Temporal`** | `8.39e-05` | **`ap_fixed<18, 8>`** | `0 / 31.157` (`3.07`) | **`0.7058`** | **`16.78°`** |
+| **`Ridge-Temporal`** | `0.00e+00` | `float32` | — | `0.6085` | `19.98°` |
+| **`Ridge-Temporal`** | `0.00e+00` | **`ap_fixed<16, 8>`** | `0 / 5.765` (`64.19`) | **`0.6106`** | **`19.93°`** |
+
+**Raciocínio de Co-Design Biomédica–Silício (Etapa 3 Aprovada ✅):**
+1. **Eliminação completa da `BatchNormalization` (*BN Folding*):** Na FPGA, `BatchNorm` exigiria divisões e raízes quadradas caras em LUTs/latência. Fundir $(\gamma, \beta, \mu, \sigma^2)$ diretamente em $(W, b)$ produz erro máximo de `8.39e-05` ($< 0.0001^\circ$) frente ao Keras, reduzindo a inferência a operações puras de `MAC + ReLU`.
+2. **Faixa dinâmica de pesos (`max_w = 3.07` no `BioMLP` vs. `64.19` no `Ridge`):** No modelo linear (`Ridge`), uma única matriz precisa mapear features padronizadas (`[-3, +3]`) diretamente para ângulos de até `120°`, forçando pesos de até `64.19` (exigindo $\ge 8$ bits inteiros). No `BioMLP`, a normalização interna e a distribuição em camadas mantêm todos os `31.157` pesos em `[-3.07, +3.07]` (faixa dinâmica **20× menor**), garantindo maior estabilidade à quantização e viabilizando esquemas de precisão mista no futuro.
+3. **Ponto ótimo de silício em `ap_fixed<18, 8>` (Xilinx DSP48E1/E2):** Em `ap_fixed<16, 8>` (passo $2^{-8} \approx 0.0039$), a propagação em 3 camadas do `BioMLP` custa `0.09°` de RMSE (`16.77° -> 16.86°`). Ao adicionar apenas 2 bits fracionários (`ap_fixed<18, 8>`, passo $2^{-10} \approx 0.00098$), o erro cai para **`0.01°`** (`R² = 0.7058` vs. `0.7061`). Como os blocos físicos **DSP48E1 (Zybo Z7-20, `25×18` bits)** e **DSP48E2 (ZCU104, `27×18` bits)** aceitam nativamente até `18` bits sem instanciar DSP extra, `ap_fixed<18, 8>` recupera a precisão de `float32` com **custo zero de DSPs adicionais**.
+4. **Co-design do `OutEMA (α = 0.25)` sem multiplicadores:** Biomecanicamente, $\alpha = 0.25$ (~30 ms de constante de tempo a 100 Hz) modela a inércia articular sem defasar movimentos de `0.5–0.75 Hz`. Digitalmente, como $0.25 = 2^{-2}$, a recorrência $y[t] = y[t-1] + ((y_{\text{raw}}[t] - y[t-1]) \gg 2)$ usa **zero multiplicadores DSP** (apenas subtrator, *bit-shift* `>> 2`, somador e 5 registradores).
+
+
+#### Etapa 4 — Benchmark Oficial LOSO ($N = 21$ Sujeitos): Ablação Completa dos 5 Modelos
+
+Concluímos os 21 folds oficiais de **`Ridge-Temporal`** (`results/ridge_temporal/`, `1163.7s`) e **`BioMLP-Temporal`** (`results/biomlp_temporal/`, `4785.4s`), consolidando a tabela final em `emg_loso_regression/results/figures/table_summary.md`:
+
+| Modelo | Parâmetros | Zero-Shot $R^2$ / RMSE | Personalizado $R^2$ | Pers. RMSE (°) | Pers. MAE (°) | Pers. $r$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Ridge (Linear)` | `1.925` | `-0.889 ± 1.705` / `32.60°` | `0.560 ± 0.175` | `18.44 ± 4.81` | `13.98 ± 2.52` | `0.801 ± 0.055` |
+| `DeepMLP (128-64)` | `58.437` | `-0.138 ± 0.791` / `26.44°` | `0.552 ± 0.113` | `18.57 ± 3.40` | `13.95 ± 2.02` | `0.788 ± 0.041` |
+| `TopographicCNN2D (GAP)` | `~7.0k` | **`-0.121 ± 0.848`** / `26.44°` | `0.480 ± 0.088` | `20.09 ± 3.02` | `15.23 ± 2.02` | `0.738 ± 0.044` |
+| **`Ridge-Temporal`** *(lags 50/100ms, ema 0.25)* | **`5.765`** | `-0.983 ± 1.874` / `33.07°` | **`0.570 ± 0.187`** | **`18.23 ± 4.93`** | `13.72 ± 2.57` | **`0.810 ± 0.054`** |
+| **`BioMLP-Temporal`** *(EDC/FDS + lags + ema)* | **`31.493`** | `-0.244 ± 1.191` / `26.60°` | **`0.564 ± 0.103`** | **`18.36 ± 3.40`** | **`13.71 ± 2.08`** | `0.791 ± 0.044` |
+
+**Raciocínio Científico Consolidado (Fronteira de Pareto para o Artigo):**
+1. **O Viés Temporal Causal melhorou consistentemente os dois paradigmas:**
+   - `Ridge` $\rightarrow$ `Ridge-Temporal`: $R^2$ subiu de `0.560` para **`0.570`**, RMSE caiu de `18.44°` para **`18.23°`** e Pearson $r$ atingiu **`0.810`**.
+   - `DeepMLP (58.4k)` $\rightarrow$ `BioMLP-Temporal (31.5k)`: mesmo cortando **46% dos parâmetros**, superou a `DeepMLP` em **todas as métricas personalizadas** ($R^2$: `0.552 -> 0.564`, RMSE: `18.57° -> 18.36°`, MAE: `13.95° -> 13.71°` — o **menor MAE global** — e reduziu o desvio padrão de `0.113` para **`0.103`**).
+2. **Trade-off Real entre `Ridge-Temporal` e `BioMLP-Temporal`:**
+   - **`Ridge-Temporal` (`5.765` params)** entrega a maior média pontual personalizada (`R² = 0.570`) com custo mínimo de hardware, mas **falha severamente em Zero-Shot (`R² = -0.983`, `RMSE = 33.07°`)** e sofre alta variância inter-sujeitos (`SD R² = 0.187`, colapsando no `Sub019` com `R² = -0.166` / `35.57°`).
+   - **`BioMLP-Temporal` (`31.493` params)** combina a acurácia personalizada de ponta (`0.564`, `MAE = 13.71°`) com **quase metade do desvio padrão inter-sujeitos (`0.103` vs. `0.187`)**, **Zero-Shot `6.47°` mais preciso (`26.60°` vs. `33.07°`)** e robustez em casos difíceis (`Sub019` subiu de `-0.166` no `Ridge-Temporal` para **`+0.313`** no `BioMLP-Temporal`!).
