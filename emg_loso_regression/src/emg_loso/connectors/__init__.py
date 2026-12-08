@@ -11,12 +11,16 @@ from emg_loso.connectors.hls_export_connector import (
     FoldedLayerWeights,
     QuantizationReport,
     export_weights_to_hls_header,
+    extract_folded_biomlp_layers,
     extract_folded_cnn2d_layers,
     extract_folded_mlp_layers,
+    extract_ridge_layer,
     inspect_quantization_saturation,
     quantize_ap_fixed,
+    simulate_biomlp_forward,
     simulate_cnn2d_forward,
     simulate_mlp_forward,
+    simulate_ridge_forward,
 )
 from emg_loso.connectors.mlp_connector import DeepMLPRegressor, MlpConfig
 from emg_loso.connectors.ridge_connector import RidgeRegressor

@@ -21,8 +21,10 @@ from typing import Iterable
 import numpy as np
 from tensorflow.keras import Model, layers
 
+from emg_loso.connectors.biomlp_connector import BioMLPRegressor, split_edc_fds_features
 from emg_loso.connectors.cnn2d_connector import TopographicCNN2D
 from emg_loso.connectors.mlp_connector import DeepMLPRegressor
+from emg_loso.connectors.ridge_connector import RidgeRegressor
 from emg_loso.controllers.loso_controller import FeatureStandardizer
 from emg_loso.domain.signal.topography import flat_to_topographic_grid
 
@@ -195,6 +197,77 @@ def extract_folded_cnn2d_layers(plugin: TopographicCNN2D) -> list[FoldedLayerWei
         activation="linear",
     )
     return [conv1, conv2, fc_lat, head_folded]
+
+
+def extract_folded_biomlp_layers(plugin: BioMLPRegressor) -> list[FoldedLayerWeights]:
+    """Extrai `[edc_fc1, fds_fc1, fusion_fc, regression_head]` do `BioMLPRegressor` com BN fundida."""
+    model: Model = plugin.model
+    edc = fold_dense_bn(model.get_layer("edc_fc1"), model.get_layer("edc_bn1"), activation="relu")
+    fds = fold_dense_bn(model.get_layer("fds_fc1"), model.get_layer("fds_bn1"), activation="relu")
+    fusion = fold_dense_bn(
+        model.get_layer("fusion_fc"), model.get_layer("fusion_bn"), activation="relu"
+    )
+    head = model.get_layer("regression_head")
+    w_head, b_head = head.get_weights()
+    head_folded = FoldedLayerWeights(
+        name="regression_head",
+        kind="dense",
+        weight=w_head.astype(np.float32),
+        bias=b_head.astype(np.float32),
+        activation="linear",
+    )
+    return [edc, fds, fusion, head_folded]
+
+
+def extract_ridge_layer(plugin: RidgeRegressor) -> list[FoldedLayerWeights]:
+    """Extrai a camada linear única `(W, b)` do `RidgeRegressor`."""
+    if plugin.coef_ is None or plugin.intercept_ is None:
+        raise RuntimeError("RidgeRegressor precisa estar treinado antes da exportação.")
+    return [
+        FoldedLayerWeights(
+            name="ridge_head",
+            kind="dense",
+            weight=plugin.coef_.astype(np.float32),
+            bias=plugin.intercept_.astype(np.float32),
+            activation="linear",
+        )
+    ]
+
+
+def simulate_biomlp_forward(
+    x_eval: np.ndarray,
+    folded_layers: list[FoldedLayerWeights],
+    spec: FixedPointSpec | None = None,
+) -> np.ndarray:
+    """Forward pass NumPy (`float32` ou `ap_fixed`) para o `BioMLPRegressor` (Dual-Stream EDC/FDS)."""
+    edc_l, fds_l, fus_l, head_l = folded_layers
+    x_edc, x_fds = split_edc_fds_features(x_eval.astype(np.float32, copy=False))
+    if spec is not None:
+        x_edc = quantize_ap_fixed(x_edc, spec)
+        x_fds = quantize_ap_fixed(x_fds, spec)
+
+    def _dense(x: np.ndarray, layer: FoldedLayerWeights) -> np.ndarray:
+        w = quantize_ap_fixed(layer.weight, spec) if spec is not None else layer.weight
+        b = quantize_ap_fixed(layer.bias, spec) if spec is not None else layer.bias
+        y = x @ w + b
+        if layer.activation == "relu":
+            y = np.maximum(y, np.float32(0.0))
+        return quantize_ap_fixed(y, spec) if spec is not None else y
+
+    e = _dense(x_edc, edc_l)
+    f = _dense(x_fds, fds_l)
+    merged = np.concatenate((e, f), axis=1)
+    z = _dense(merged, fus_l)
+    return _dense(z, head_l).astype(np.float32, copy=False)
+
+
+def simulate_ridge_forward(
+    x_eval: np.ndarray,
+    folded_layers: list[FoldedLayerWeights],
+    spec: FixedPointSpec | None = None,
+) -> np.ndarray:
+    """Forward pass NumPy (`float32` ou `ap_fixed`) para o `RidgeRegressor`."""
+    return simulate_mlp_forward(x_eval, folded_layers, spec=spec)
 
 
 def inspect_quantization_saturation(
