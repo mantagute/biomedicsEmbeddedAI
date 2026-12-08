@@ -1,0 +1,16 @@
+condition,regime,r2,rmse_deg,nrmse_pct,pearson_r
+0.50 Hz (Slow),UDA Zero-Shot (0 labels),0.1545,26.39,20.97,0.6011
+0.50 Hz (Slow),Personalized (float32),0.6541,18.58,13.7,0.831
+0.50 Hz (Slow),"Personalized (ap_fixed<18,8>)",0.6547,18.56,13.69,0.8318
+0.75 Hz (Fast),UDA Zero-Shot (0 labels),0.2304,25.57,18.69,0.6887
+0.75 Hz (Fast),Personalized (float32),0.6299,19.63,13.71,0.8212
+0.75 Hz (Fast),"Personalized (ap_fixed<18,8>)",0.6311,19.6,13.69,0.8219
+Isolated (Tasks 1–5),UDA Zero-Shot (0 labels),-0.0631,29.04,21.1,0.5968
+Isolated (Tasks 1–5),Personalized (float32),0.5849,21.23,14.65,0.812
+Isolated (Tasks 1–5),"Personalized (ap_fixed<18,8>)",0.5857,21.2,14.63,0.8125
+Combined (Tasks 6–8),UDA Zero-Shot (0 labels),0.4325,19.5,20.8,0.7836
+Combined (Tasks 6–8),Personalized (float32),0.7225,14.82,15.41,0.8646
+Combined (Tasks 6–8),"Personalized (ap_fixed<18,8>)",0.7235,14.79,15.38,0.865
+All Tasks,UDA Zero-Shot (0 labels),0.194,25.98,19.01,0.6477
+All Tasks,Personalized (float32),0.6429,19.12,13.32,0.8248
+All Tasks,"Personalized (ap_fixed<18,8>)",0.6437,19.1,13.3,0.8255

@@ -418,3 +418,73 @@ Concluímos os 21 folds oficiais de **`Ridge-Temporal`** (`results/ridge_tempora
 2. **Trade-off Real entre `Ridge-Temporal` e `BioMLP-Temporal`:**
    - **`Ridge-Temporal` (`5.765` params)** entrega a maior média pontual personalizada (`R² = 0.570`) com custo mínimo de hardware, mas **falha severamente em Zero-Shot (`R² = -0.983`, `RMSE = 33.07°`)** e sofre alta variância inter-sujeitos (`SD R² = 0.187`, colapsando no `Sub019` com `R² = -0.166` / `35.57°`).
    - **`BioMLP-Temporal` (`31.493` params)** combina a acurácia personalizada de ponta (`0.564`, `MAE = 13.71°`) com **quase metade do desvio padrão inter-sujeitos (`0.103` vs. `0.187`)**, **Zero-Shot `6.47°` mais preciso (`26.60°` vs. `33.07°`)** e robustez em casos difíceis (`Sub019` subiu de `-0.166` no `Ridge-Temporal` para **`+0.313`** no `BioMLP-Temporal`!).
+
+
+#### Etapa 5 — Kernels Vitis HLS Prontos para Embarcar & C-Simulation Validada (Bit-Accurate)
+
+Implementamos os dois kernels sintetizáveis da Fronteira de Pareto e o exportador completo [`scripts/export_hls_project.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/export_hls_project.py), validados localmente em **C++17 (`clang++ -Wall -Wextra`)** via [`hls/hls_fixed_types.hpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/hls_fixed_types.hpp) (emulador *bit-accurate* de `ap_fixed<W, I, AP_RND, AP_SAT>` fora do Vitis HLS) sobre 20 passos sequenciais reais do `Sub001` (`rep2`), exercitando o *ring buffer* de 11 posições (`t, t-5, t-10`) e o `OutEMA (>> 2)`:
+
+| Kernel HLS | Precisão / BRAM Estimada | Saturação | Erro Máx. C++ vs. Python (20 passos) | Status |
+| :--- | :---: | :---: | :---: | :---: |
+| [`biomlp_temporal.cpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/biomlp_temporal.cpp) | `ap_fixed<18, 8>` / `31.157` params (`~68,5 KB`) | `0` | **`0.0371°`** | ✅ PASS |
+| [`ridge_temporal.cpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/ridge_temporal.cpp) | `ap_fixed<16, 8>` / `5.765` params (`~11,3 KB`) | `0` | **`0.0039°`** (`1 LSB`) | ✅ PASS |
+
+**Descobertas e Decisões Críticas para Síntese em FPGA:**
+1. **Faixa Dinâmica na Entrada Bruta (`hls_raw_t = ap_fixed<24, 12>`):** A inspeção dos dados brutos de `Sub001` mostrou que features `RMS/MAV/WL` atingem até `354.80` (com `STD_MEAN` até `72.94`). Por isso, a entrada `x_raw` e `STD_MEAN` utilizam `ap_fixed<24, 12>` (`[-2048, +2048)`), convertendo para `ap_fixed<18, 8>` (`BioMLP`) ou `ap_fixed<16, 8>` (`Ridge`) logo após a padronização Z-score dentro da FPGA.
+2. **Sensibilidade de `1 LSB` no `Ridge` vs. Robustez do `BioMLP`:** Antes de alinhar o arredondamento intermediário de padronização em `ap_fixed<32, 16>` + *half-away-from-zero* (`std::round`), uma diferença de apenas `1 LSB` (`2^-8 = 0.003906`) em um canal padronizado multiplicou-se pelo peso máximo do `Ridge` (`69.81`), gerando `0.2695°` de desvio — confirmando empiricamente na C-Simulation por que manter pesos limitados no `BioMLP` traz maior estabilidade numérica em silício.
+3. **Suíte de Testes Python:** Todos os `11` testes unitários em `emg_loso_regression/tests/` (`test_domain_contracts`, `test_signal_pipeline`, `test_connectors_and_metrics`) seguem passando após a conclusão da Etapa 5.
+
+
+---
+
+### 4.5 Otimização Biomédica com Custo Zero na FPGA: *Per-Subject Normalization* (UDA) & Curva de Calibração
+
+Implementamos [`scripts/run_uda_and_calibration_study.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_uda_and_calibration_study.py) e avaliamos em piloto de 5 sujeitos (`Sub001`, `Sub002`, `Sub003`, mais os dois maiores outliers `Sub015` e `Sub019`) o impacto de recalibrar **apenas `STD_MEAN[384]` e `STD_INV_SCALE[384]`** com EMG não-rotulado do usuário (*Unsupervised Domain Adaptation — UDA*, **0 LUTs e 0 DSPs extras na FPGA**):
+
+#### Resultado 1 — Salto em Zero-Shot Sem Nenhum Rótulo Vicon (`GlobalScaler` vs. `PS-Norm + UDA`)
+
+| Modelo | Normalização | Zero-Shot $R^2$ | Zero-Shot RMSE (°) | Zero-Shot $r$ |
+| :--- | :--- | :---: | :---: | :---: |
+| `Ridge-Temporal` | `GlobalScaler` *(padrão)* | `-3.530 ± 6.217` | `47.16 ± 26.38°` | `0.440 ± 0.353` |
+| `BioMLP-Temporal` | `GlobalScaler` *(padrão)* | `-1.108 ± 2.217` | `35.71 ± 16.30°` | `0.528 ± 0.395` |
+| `Ridge-Temporal` | `PS-Norm + UDA` *(0 rótulos)* | `-0.303 ± 0.780` | `30.55 ± 6.47°` | `0.517 ± 0.208` |
+| **`BioMLP-Temporal`** | **`PS-Norm + UDA` *(0 rótulos)*** | **`+0.205 ± 0.351`** | **`23.98 ± 3.57°`** | **`0.657 ± 0.240`** |
+
+- **Destaques individuais (0 rótulos cinemáticos):** `Sub001` saltou de $R^2 = -0.139$ para **`+0.485`** ($r = 0.791$); `Sub002` de `-0.039` para **`+0.224`** ($r = 0.798$); `Sub019` de `+0.384` para **`+0.554`** ($r = 0.766$); e `Sub015` caiu de `64.13°` para `30.36°` de RMSE (e no `Ridge`, de `94.09°` para `41.69°`).
+
+#### Resultado 2 — Curva de Eficiência de Calibração Supervisionada (`Head-TL` com `PS-Norm + UDA`)
+
+| Modelo | Fração de Calibração | Pers. $R^2$ | Pers. RMSE (°) | Pers. $r$ |
+| :--- | :---: | :---: | :---: | :---: |
+| `Ridge-Temporal` (`PS-Norm`) | `100%` | `+0.436 ± 0.344` | `21.00 ± 8.47°` | `0.794 ± 0.098` |
+| `BioMLP-Temporal` (`PS-Norm`) | `10%` *(~3,5s/tarefa)* | `+0.526 ± 0.181` | `19.03 ± 1.85°` | `0.796 ± 0.043` |
+| **`BioMLP-Temporal` (`PS-Norm`)** | **`25%` *(~8,7s/tarefa)*** | **`+0.556 ± 0.164`** | **`18.45 ± 1.71°`** | **`0.806 ± 0.040`** |
+| `BioMLP-Temporal` (`PS-Norm`) | `50%` *(só `rep0`)* | `+0.501 ± 0.204` | `19.35 ± 1.48°` | `0.795 ± 0.040` |
+| `BioMLP-Temporal` (`PS-Norm`) | `100%` *(`rep0+rep1`)* | `+0.567 ± 0.158` | `18.21 ± 1.71°` | `0.812 ± 0.038` |
+
+**Raciocínio Científico e Clínico:**
+1. **Remoção de *Covariate Shift* Anatômico sem Hardware Extra:** Normalizar cada sujeito pela sua própria estatística EMG remove a variabilidade de ganho pele-eletrodo e coloca o espaço de entrada do `BioMLP` alinhado entre pessoas — transformando Zero-Shot médio negativo (`-1.108`) em **Zero-Shot positivo (`+0.205`, RMSE `-11.73°`, desvio `6×` menor)** apenas atualizando os vetores `STD_MEAN`/`STD_INV_SCALE` que já existem na FPGA.
+2. **Por que `25%` (`rep0+rep1`) superou `50%` (`rep0` isolado):** Usar os primeiros `25%` de *ambas* as repetições (`rep0` e `rep1`) captura a pequena deriva temporal intra-sessão entre séries, atingindo praticamente o mesmo teto de `100%` (`0.556` vs. `0.567`) com **4× menos tempo de calibração** e superando o `Ridge-Temporal` completo (`0.436`) com apenas **10% dos dados** (`0.526`).
+
+
+---
+
+### 4.6 Escala Oficial `BioMLP-Temporal + UDA` (21 Sujeitos) & Análise Clínica Final
+
+Escalamos a normalização não-supervisionada (`PS-Norm + UDA`, flag `--per-subject-norm` em [`scripts/run_temporal_loso.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_temporal_loso.py)) para todos os **21 sujeitos** (`results/biomlp_temporal_uda/`, `5537.0s`), e geramos o pacote completo de figuras e tabelas clínicas via [`scripts/plot_loso_results.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/plot_loso_results.py) e [`scripts/plot_clinical_analysis.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/plot_clinical_analysis.py):
+
+#### Tabela Consolidada Global — 6 Modelos ($N = 21$ Sujeitos, 5 Dedos)
+
+| Modelo | Zero-Shot $R^2$ | Zero-Shot RMSE (°) | Zero-Shot $r$ | Pers. $R^2$ | Pers. RMSE (°) | Pers. $r$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Ridge (Linear)` | `-0.889 ± 1.705` | `32.60 ± 11.24°` | `0.499 ± 0.186` | `0.560 ± 0.175` | `18.44 ± 4.81°` | `0.801 ± 0.055` |
+| `DeepMLP (128-64)` | `-0.138 ± 0.791` | `26.44 ± 5.44°` | `0.603 ± 0.187` | `0.552 ± 0.113` | `18.57 ± 3.40°` | `0.788 ± 0.041` |
+| `TopographicCNN2D (GAP)` | `-0.121 ± 0.848` | `26.44 ± 3.93°` | `0.599 ± 0.127` | `0.480 ± 0.088` | `20.09 ± 3.02°` | `0.738 ± 0.044` |
+| `Ridge-Temporal` | `-0.983 ± 1.874` | `33.07 ± 12.13°` | `0.513 ± 0.185` | **`0.570 ± 0.187`** | **`18.23 ± 4.93°`** | **`0.810 ± 0.054`** |
+| `BioMLP-Temporal` | `-0.244 ± 1.191` | `26.60 ± 6.01°` | `0.604 ± 0.193` | `0.564 ± 0.103` | `18.36 ± 3.40°` | `0.791 ± 0.044` |
+| **`BioMLP-Temporal + UDA`** | **`+0.052 ± 0.765`** | **`24.54 ± 4.38°`** | **`0.630 ± 0.200`** | `0.561 ± 0.100` | **`18.30 ± 2.82°`** | `0.789 ± 0.055` |
+
+**Marcos Alcançados para o Artigo:**
+1. **Único Modelo com $R^2$ Zero-Shot Médio Positivo ($N=21$):** O **`BioMLP-Temporal + UDA`** é o único modelo da ablação a atingir $R^2$ médio positivo em Zero-Shot (**`+0.052 ± 0.765`**, com `16/21` sujeitos positivos e `Sub010 = +0.583`, `Sub019 = +0.491`, `Sub001 = +0.449`, usando **0 rótulos Vicon** e **0 LUTs/DSPs extras na FPGA**), além do menor erro (`24.54°` vs. `33.07°` no `Ridge-Temporal`) e maior correlação (`0.630`).
+2. **Estabilidade Recorde na Personalização (`SD RMSE = 2.82°`):** No regime personalizado, entregou o **menor desvio padrão entre os 21 participantes** (`SD RMSE = 2.82°` e `SD R² = 0.100`, contra `4.93°` / `0.187` no `Ridge-Temporal`), elevando o outlier `Sub019` de `-0.166` (`35.57°`) no `Ridge-Temporal` e `+0.313` (`27.84°`) no `BioMLP-Temporal (Global)` para **`+0.634` (`19.81°`)**.
+3. **Análise Clínica (`fig4`, `fig5` e `table_clinical_breakdown.md`):** No `Sub001` (`rep2`), `ap_fixed<18, 8>` preservou **100% da acurácia do `float32`** em todas as faixas (`All Tasks`: `R² = 0.6437` vs. `0.6429`; `0.50 Hz`: `0.6547`; `0.75 Hz`: `0.6311`, mantendo NRMSE idêntico em `13.69%`), alcançando **`R² = 0.7235` (`r = 0.8650`, `RMSE = 14.79°`)** nas tarefas funcionais de preensão combinada (`Tasks 6–8`, e `R² = 0.4325` já em UDA Zero-Shot!).

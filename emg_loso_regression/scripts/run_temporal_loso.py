@@ -147,6 +147,7 @@ def _run_temporal_fold(
     branch_units: int,
     fusion_units: int,
     ridge_alpha: float,
+    per_subject_norm: bool = False,
 ) -> FoldEvaluationResult:
     # 1. Carregar 20 sujeitos em alocação única (384 cols = 5,16 GB) + lag_idx (26 MB)
     x_list: list[np.ndarray] = []
@@ -156,11 +157,13 @@ def _run_temporal_fold(
     for src in partition.source_subjects:
         ds = repo.load_subject(src)
         mask = np.isfinite(ds.x_flat).all(axis=1) & np.isfinite(ds.y_angles).all(axis=1)
-        xb = ds.x_flat[mask]
+        xb = ds.x_flat[mask].copy() if per_subject_norm else ds.x_flat[mask]
         yb = ds.y_angles[mask]
         l_idx = compute_causal_lag_indices(
             ds.task_ids[mask], ds.rep_ids[mask], ds.freq_codes[mask], lags=lags
         )
+        if per_subject_norm:
+            FeatureStandardizer().fit_transform(xb, inplace=True)
         x_list.append(xb)
         y_list.append(yb)
         lag_list.append(l_idx)
@@ -192,9 +195,12 @@ def _run_temporal_fold(
     t_tst, r_tst, f_tst = tds.task_ids[tst_mask], tds.rep_ids[tst_mask], tds.freq_codes[tst_mask]
     lag_tst = compute_causal_lag_indices(t_tst, r_tst, f_tst, lags=lags)
 
-    # 3. Padronização Z-score ajustada apenas no treino (384 canais in-place)
-    scaler = FeatureStandardizer()
-    scaler.fit_transform(x_train, inplace=True)
+    # 3. Padronização Z-score: Global (apenas treino) vs. Per-Subject + UDA (EMG alvo sem rótulos)
+    if per_subject_norm:
+        scaler = FeatureStandardizer().fit(x_cal)
+    else:
+        scaler = FeatureStandardizer()
+        scaler.fit_transform(x_train, inplace=True)
     x_cal_s = scaler.transform(x_cal)
     x_tst_s = scaler.transform(x_tst)
 
@@ -202,8 +208,9 @@ def _run_temporal_fold(
     x_tst_lag = _assemble_lagged_batch(x_tst_s, lag_tst, np.arange(len(x_tst_s)))
 
     # 4. Treino + Zero-Shot + Head Personalization
+    norm_suffix = ", norm=ps_uda" if per_subject_norm else ""
     if model_key == "ridge_temporal":
-        model_name = f"Ridge-Temporal(lags={lags}, ema={output_ema_alpha})"
+        model_name = f"Ridge-Temporal(lags={lags}, ema={output_ema_alpha}{norm_suffix})"
         w_zs, b_zs = _fit_ridge_temporal_chunked(x_train, lag_train, y_train, alpha=ridge_alpha)
         del x_train, lag_train, y_train
         gc.collect()
@@ -222,7 +229,9 @@ def _run_temporal_fold(
             ridge_alpha=ridge_alpha,
         )
         plugin = BioMLPRegressor(cfg)
-        model_name = f"BioMLP-Temporal(b{branch_units}-f{fusion_units}, lags={lags}, ema={output_ema_alpha})"
+        model_name = (
+            f"BioMLP-Temporal(b{branch_units}-f{fusion_units}, lags={lags}, ema={output_ema_alpha}{norm_suffix})"
+        )
         plugin.model.compile(optimizer=optimizers.Adam(cfg.learning_rate), loss="mse")
 
         rng = np.random.default_rng(cfg.seed)
@@ -272,6 +281,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--branch-units", type=int, default=24)
     p.add_argument("--fusion-units", type=int, default=64)
     p.add_argument("--ridge-alpha", type=float, default=10.0)
+    p.add_argument("--per-subject-norm", action="store_true")
     p.add_argument("--overwrite", action="store_true")
     p.add_argument("--single-fold-subject", type=str, default=None, help=argparse.SUPPRESS)
     return p.parse_args()
@@ -291,6 +301,7 @@ def main() -> None:
         fold_res = _run_temporal_fold(
             repo, part, model_key, lags, args.output_ema,
             args.epochs, args.batch_size, args.branch_units, args.fusion_units, args.ridge_alpha,
+            per_subject_norm=args.per_subject_norm,
         )
         ckpt = args.out_dir / "folds" / f"{model_key}_{target}.json"
         save_fold_checkpoint(ckpt, fold_res)
@@ -332,6 +343,7 @@ def main() -> None:
                     "--branch-units", str(args.branch_units),
                     "--fusion-units", str(args.fusion_units),
                     "--ridge-alpha", str(args.ridge_alpha),
+                    *(["--per-subject-norm"] if args.per_subject_norm else []),
                     "--single-fold-subject", target,
                 ]
                 subprocess.run(cmd, check=True)
