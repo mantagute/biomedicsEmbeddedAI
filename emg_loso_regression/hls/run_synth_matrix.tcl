@@ -72,9 +72,6 @@ foreach model_spec $models {
     puts "=================================================================="
 
     open_project -reset $prj_dir
-    set_top $top_fn
-    add_files $src_path -cflags "-D__VITIS_HLS__ -std=c++17"
-    add_files -tb $tb_path -cflags "-D__VITIS_HLS__ -std=c++17"
 
     foreach board_spec $boards {
         lassign $board_spec b_name b_part
@@ -82,6 +79,9 @@ foreach model_spec $models {
         puts "--> Sintetizando $m_name em $b_name ($b_part)..."
 
         open_solution -reset $sol_name
+        set_top $top_fn
+        add_files $src_path -cflags "-D__VITIS_HLS__ -std=c++17"
+        add_files -tb $tb_path -cflags "-D__VITIS_HLS__ -std=c++17"
         set_part $b_part
         create_clock -period $clock_ns -name default
 
