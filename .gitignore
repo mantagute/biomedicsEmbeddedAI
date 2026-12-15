@@ -12,6 +12,8 @@ emg_loso_regression/results/*/folds/
 emg_loso_regression/results/figures/*.png
 emg_loso_regression/results/figures/*.pdf
 emg_loso_regression/hls/hls_build/
+emg_loso_regression/hls/vivado_build/
+emg_loso_regression/hls/pynq_overlays/
 emg_loso_regression/hls/*.log
 *.npz
 *.tmp.json
