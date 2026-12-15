@@ -1,6 +1,8 @@
-# Fluxo Vitis HLS 2024.2 no Windows (csim -> csynth -> IP) para a Zybo Z7-20.
-#   powershell -File scripts\run_hls_win.ps1            (a partir de emg_loso_regression)
-#   powershell -File scripts\run_hls_win.ps1 -Models ridge_temporal -SkipCsim
+# Fluxo Vitis HLS 2024.2 no Windows (csim -> csynth + IP) para a Zybo Z7-20.
+#   powershell -ExecutionPolicy Bypass -File scripts\run_hls_win.ps1   (a partir de emg_loso_regression)
+#   ... -Models ridge_temporal -SkipCsim
+# Obs.: no 2024.2 a sintese e feita pelo v++ -c; como o .cfg define
+# package.output.format=ip_catalog, o v++ -c ja exporta o IP (.zip).
 param(
     [string[]]$Models = @("biomlp_temporal", "ridge_temporal"),
     [string]$Settings = "C:\Xilinx\Vitis_HLS\2024.2\settings64.bat",
@@ -14,7 +16,7 @@ foreach ($m in $Models) {
         cmd /c "$Settings && vitis-run --mode hls --csim --config $cfg --work_dir $work"
         if ($LASTEXITCODE -ne 0) { Write-Host "csim falhou em $m"; continue }
     }
-    cmd /c "$Settings && vitis-run --mode hls --syn --config $cfg --work_dir $work"
+    cmd /c "$Settings && v++ -c --mode hls --config $cfg --work_dir $work"
     if ($LASTEXITCODE -ne 0) { Write-Host "csynth falhou em $m"; continue }
-    cmd /c "$Settings && vitis-run --mode hls --package --config $cfg --work_dir $work"
+    Write-Host "IP: $work\hls\impl\ip\"
 }
