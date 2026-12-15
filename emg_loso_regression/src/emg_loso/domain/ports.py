@@ -7,6 +7,20 @@ from typing import Protocol
 import numpy as np
 
 from emg_loso.domain.entities import SubjectDataset
+from emg_loso.domain.enums import FeatureSet
+
+
+class FeatureExtractorPort(Protocol):
+    """Contrato para extratores causais plugáveis no pipeline de sinal."""
+
+    @property
+    def feature_set(self) -> FeatureSet:
+        """Identificador do conjunto de atributos produzido pelo extrator."""
+        ...
+
+    def extract(self, windows: np.ndarray) -> np.ndarray:
+        """Extrai matriz `(N, feature_set.n_features)` a partir de `(N, W, C)`."""
+        ...
 
 
 class SubjectCacheRepositoryPort(Protocol):

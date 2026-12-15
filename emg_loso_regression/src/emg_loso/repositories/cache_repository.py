@@ -19,6 +19,7 @@ from typing import Iterable
 import numpy as np
 
 from emg_loso.domain.entities import SignalProcessingConfig, SubjectDataset
+from emg_loso.domain.enums import FeatureSet
 from emg_loso.domain.signal.topography import extract_recording_representations
 from emg_loso.repositories.csv_repository import (
     discover_subject_recordings,
@@ -30,9 +31,15 @@ from emg_loso.repositories.csv_repository import (
 class NpzSubjectCacheRepository:
     """Implementação em disco do contrato `SubjectCacheRepositoryPort` usando arquivos `.npz`."""
 
-    def __init__(self, cache_dir: str | Path, compressed: bool = True) -> None:
+    def __init__(
+        self,
+        cache_dir: str | Path,
+        compressed: bool = True,
+        feature_set: FeatureSet = FeatureSet.TD_CLASSIC_384,
+    ) -> None:
         self.cache_dir = Path(cache_dir)
         self.compressed = compressed
+        self.feature_set = feature_set
 
     def _subject_path(self, subject: str) -> Path:
         return self.cache_dir / f"{subject}.npz"
@@ -55,6 +62,7 @@ class NpzSubjectCacheRepository:
             rep_ids=dataset.rep_ids.astype(np.int8, copy=False),
             task_ids=dataset.task_ids.astype(np.int8, copy=False),
             freq_codes=dataset.freq_codes.astype(np.int8, copy=False),
+            feature_set=np.array(dataset.feature_set.value),
         )
         tmp_path.replace(final_path)
         return final_path
@@ -66,6 +74,11 @@ class NpzSubjectCacheRepository:
             raise FileNotFoundError(f"Cache não encontrado para {subject}: {path}")
 
         with np.load(path, allow_pickle=False) as data:
+            fs = (
+                FeatureSet(str(data["feature_set"].item()))
+                if "feature_set" in data.files
+                else self.feature_set
+            )
             return SubjectDataset(
                 subject=subject,
                 x_flat=data["x_flat"],
@@ -73,6 +86,7 @@ class NpzSubjectCacheRepository:
                 rep_ids=data["rep_ids"],
                 task_ids=data["task_ids"],
                 freq_codes=data["freq_codes"],
+                feature_set=fs,
             )
 
     def list_cached_subjects(self) -> list[str]:

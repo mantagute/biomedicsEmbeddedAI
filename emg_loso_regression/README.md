@@ -10,13 +10,13 @@ Motor de condicionamento de sinais, extração topográfica e regressão contín
 
 | Camada | Pacote / Diretório | Responsabilidade |
 | :--- | :--- | :--- |
-| **`domain/`** | `src/emg_loso/domain/` | Entidades imutáveis (`SignalProcessingConfig`, `RecordingInfo`, `SubjectDataset`, `FoldPartition`), enums (`SplitRole`, `MotorTask`, `FingerDoF`), exceções e contratos (`SubjectCacheRepositoryPort`, `AdaptableRegressorPort`). |
-| **`domain/signal/`** | `src/emg_loso/domain/signal/` | **Pipes & Filters puros (0 I/O):** `filtering.py` (Butterworth SOS 20 Hz), `windowing.py` (sincronismo $2052.52\text{ Hz} \leftrightarrow 100\text{ Hz}$ e janela causal de 150 ms), `features.py` (`RMS`, `MAV`, `WL` normalizado) e `topography.py` (`(N, 384) <-> (N, 8, 8, 6)`). |
-| **`repositories/`** | `src/emg_loso/repositories/` | `csv_repository.py` (descoberta via Regex das gravações dinâmicas) e `cache_repository.py` (persistência atômica e idempotente em `.npz` por sujeito). |
-| **`connectors/`** | `src/emg_loso/connectors/` | **Plugins do Microkernel:** `ridge_connector.py` (`RidgeRegressor` em blocos), `mlp_connector.py` (`DeepMLPRegressor`), `biomlp_connector.py` (`BioMLPRegressor` Dual-Stream EDC/FDS), `cnn2d_connector.py` (`TopographicCNN2D`) e `hls_export_connector.py` (BN folding, simulação `ap_fixed<W, I>` e gerador de headers `.h`). |
-| **`controllers/`** | `src/emg_loso/controllers/` | **Núcleo do Microkernel:** `metrics.py` (RMSE, MAE, NRMSE, $R^2$, Pearson $r$ vetorizados Multi-DoF) e `loso_controller.py` (orquestração LOSO anti-*leakage* com `FeatureStandardizer` e `OutEMA` causal). |
-| **`hls/`** | `hls/` | Kernels C++ sintetizáveis para **Vitis HLS manual** (`biomlp_temporal.{hpp,cpp}` em `ap_fixed<18, 8>`, `ridge_temporal.{hpp,cpp}` em `ap_fixed<16, 8>`, `topographic_cnn2d.{hpp,cpp}`), `hls_fixed_types.hpp`, testbenches `tb_*.cpp` e headers exportados. |
-| **`scripts/`** | `scripts/` | Entrypoints CLI: `run_loso_benchmark.py`, `run_temporal_loso.py`, `run_uda_and_calibration_study.py`, `plot_loso_results.py`, `plot_clinical_analysis.py` e `export_hls_project.py`. |
+| **`domain/`** | `src/emg_loso/domain/` | Entidades imutáveis (`SignalProcessingConfig`, `RecordingInfo`, `SubjectDataset`, `FoldPartition`), enums (`FeatureSet`, `SplitRole`, `MotorTask`, `FingerDoF`), exceções, contratos (`FeatureExtractorPort`, `SubjectCacheRepositoryPort`, `AdaptableRegressorPort`) e aritmética de ponto fixo (`quantization.py`). |
+| **`domain/signal/`** | `src/emg_loso/domain/signal/` | **Pipes & Filters puros (0 I/O):** `filtering.py` (Butterworth SOS 20 Hz), `windowing.py` (sincronismo $2052.52\text{ Hz} \leftrightarrow 100\text{ Hz}$ e janela causal de 150 ms), `features.py` (`TimeDomainFeatureExtractor`: `RMS`, `MAV`, `WL` normalizado), `topography.py` e `temporal.py` (lags causais + `OutEMA`). |
+| **`repositories/`** | `src/emg_loso/repositories/` | `csv_repository.py` (descoberta via Regex), `cache_repository.py` (persistência atômica `.npz` parametrizada por `FeatureSet`) e `results_repository.py` (checkpoints JSON por fold + exportação CSV/JSON). |
+| **`connectors/`** | `src/emg_loso/connectors/` | **Plugins do Microkernel:** `ridge_connector.py`, `mlp_connector.py`, `biomlp_connector.py` (`BioMLPRegressor` Dual-Stream EDC/FDS + `TemporalBioMlpSequence`), `cnn2d_connector.py`, `hls_export_connector.py` (BN folding & simulação) e `hls_codegen.py` (emissão de headers `.h`). |
+| **`controllers/`** | `src/emg_loso/controllers/` | **Núcleo do Microkernel (sem TensorFlow/Sklearn):** `metrics.py`, `loso_controller.py`, `temporal_loso_controller.py` (LOSO temporal + estudo UDA) e `hls_export_controller.py` (geração golden bit-accurate). |
+| **`hls/`** | `hls/` | Kernels C++ sintetizáveis para **Vitis HLS 2024.2** (`biomlp_temporal.{hpp,cpp,cfg}` em `ap_fixed<18, 8>`, `ridge_temporal.{hpp,cpp,cfg}` em `ap_fixed<16, 8>`, `topographic_cnn2d.{hpp,cpp}`), `hls_fixed_types.hpp` (`AP_RND_INF`), testbenches `tb_*.cpp` e headers exportados. |
+| **`scripts/`** | `scripts/` | Entrypoints CLI finos e automação hardware: `run_loso_benchmark.py`, `run_temporal_loso.py`, `run_uda_and_calibration_study.py`, `export_hls_project.py`, `build_vivado_overlay.tcl`, `run_pynq_benchmark.py`, `parse_hls_reports.py`, `plot_*.py`. |
 | **`tests/`** | `tests/` | Suíte unitária (`unittest` / `pytest`) validando contratos anti-*leakage*, pipeline DSP, filtros temporais sem vazamento, quantização `ap_fixed` e parser de relatórios HLS. |
 
 ---
@@ -50,7 +50,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 # 2. LOSO completo (modelos instantâneos e temporais)
 PYTHONPATH=src python scripts/run_loso_benchmark.py --models ridge mlp cnn2d
-PYTHONPATH=src:scripts python scripts/run_temporal_loso.py --models ridge_temporal biomlp_temporal
+PYTHONPATH=src python scripts/run_temporal_loso.py --models ridge_temporal biomlp_temporal
 
 # 3. Gerar tabelas (CSV/MD) e figuras (PNG/PDF 300 DPI)
 PYTHONPATH=src python scripts/plot_loso_results.py --models ridge mlp cnn2d ridge_temporal biomlp_temporal
@@ -60,7 +60,9 @@ PYTHONPATH=src python scripts/export_hls_project.py
 clang++ -std=c++17 -O2 -Wall -Wextra -Wno-unknown-pragmas -I hls hls/biomlp_temporal.cpp hls/tb_biomlp_temporal.cpp -o /tmp/tb_biomlp && /tmp/tb_biomlp
 clang++ -std=c++17 -O2 -Wall -Wextra -Wno-unknown-pragmas -I hls hls/ridge_temporal.cpp hls/tb_ridge_temporal.cpp -o /tmp/tb_ridge && /tmp/tb_ridge
 
-# 5. Síntese multi-plataforma no servidor Linux (Zynq-7010, Zynq-7020, ZCU104) e extração de métricas
-vitis_hls -f hls/run_synth_matrix.tcl
-python scripts/parse_hls_reports.py --build-dir hls/hls_build --out-dir results/hls
+# 5. Síntese HLS + Overlay Vivado 2024.2 (Zybo Z7-20) + Benchmark PYNQ 3.0.1
+vitis-run --mode hls --csim --config hls/biomlp_temporal.cfg --work_dir hls/hls_build/biomlp_temporal
+v++ -c --mode hls --config hls/biomlp_temporal.cfg --work_dir hls/hls_build/biomlp_temporal
+vivado -mode batch -source scripts/build_vivado_overlay.tcl
+sudo python3 scripts/run_pynq_benchmark.py --model biomlp_temporal --overlay-dir hls/pynq_overlays/biomlp_temporal --golden-header hls/biomlp_golden.h --n-warmup 1 --repeat 10
 ```

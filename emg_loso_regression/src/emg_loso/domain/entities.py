@@ -16,10 +16,9 @@ from emg_loso.config import (
     FINGER_DOF_COLUMNS,
     MOTOR_TASKS,
     N_DOFS,
-    N_EMG_CHANNELS,
     TEST_REPS,
 )
-from emg_loso.domain.enums import ALLOWED_REPS_BY_ROLE, SplitRole
+from emg_loso.domain.enums import ALLOWED_REPS_BY_ROLE, FeatureSet, SplitRole
 from emg_loso.domain.exceptions import (
     ContractViolationError,
     DataLeakageViolationError,
@@ -156,6 +155,7 @@ class SubjectDataset:
     rep_ids: np.ndarray
     task_ids: np.ndarray
     freq_codes: np.ndarray
+    feature_set: FeatureSet = FeatureSet.TD_CLASSIC_384
 
     def __post_init__(self) -> None:
         if not self.subject or not self.subject.startswith("Sub"):
@@ -165,7 +165,7 @@ class SubjectDataset:
         if n_samples == 0:
             raise InvalidSignalShapeError(f"SubjectDataset '{self.subject}' cannot be empty.")
 
-        expected_flat_dim = N_EMG_CHANNELS * 3  # 384 (ou múltiplo 384*K com contexto temporal)
+        expected_flat_dim = self.feature_set.n_features
         if (
             self.x_flat.ndim != 2
             or self.x_flat.shape[1] == 0

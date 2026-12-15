@@ -6,9 +6,11 @@ Domínio do Tempo (Time-Domain Features — TD) escrita Hand-Made em NumPy.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Final
 import numpy as np
 
+from emg_loso.domain.enums import FeatureSet
 from emg_loso.domain.exceptions import InvalidSignalShapeError
 
 FEATURE_NAMES: Final[tuple[str, ...]] = ("rms", "mav", "wl")
@@ -53,3 +55,19 @@ def extract_time_domain_features(
     wl = compute_wl(windows, normalize=normalize_wl)
 
     return np.concatenate([rms, mav, wl], axis=1).astype(np.float32, copy=False)
+
+
+@dataclass(frozen=True, slots=True)
+class TimeDomainFeatureExtractor:
+    """Implementação clássica de `FeatureExtractorPort` (`[RMS | MAV | WL]`, 384 features)."""
+
+    normalize_wl: bool = True
+
+    @property
+    def feature_set(self) -> FeatureSet:
+        """Retorna `FeatureSet.TD_CLASSIC_384`."""
+        return FeatureSet.TD_CLASSIC_384
+
+    def extract(self, windows: np.ndarray) -> np.ndarray:
+        """Extrai e concatena `[RMS | MAV | WL]` formando matriz `(N, 384)`."""
+        return extract_time_domain_features(windows, normalize_wl=self.normalize_wl)

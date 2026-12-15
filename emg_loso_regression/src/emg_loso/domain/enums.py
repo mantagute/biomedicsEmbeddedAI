@@ -69,3 +69,15 @@ ALLOWED_REPS_BY_ROLE: Final[dict[SplitRole, frozenset[int]]] = {
     SplitRole.CALIBRATION: frozenset({0, 1}),
     SplitRole.TEST: frozenset({2}),
 }
+
+
+class FeatureSet(StrEnum):
+    """Conjuntos de atributos suportados pelos extratores causais e pelo cache."""
+
+    TD_CLASSIC_384 = "td_classic_384"
+    MLD_BFM_192 = "mld_bfm_192"
+
+    @property
+    def n_features(self) -> int:
+        """Número de atributos base por janela temporal."""
+        return 384 if self == FeatureSet.TD_CLASSIC_384 else 192

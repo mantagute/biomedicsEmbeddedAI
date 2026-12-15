@@ -2,11 +2,11 @@
 
 | Metadados | Detalhes |
 | :--- | :--- |
-| **Status** | Em Implementação (Fundação e Subsistema de Sinais Concluídos) |
-| **Data** | 2026-11-07 |
-| **Frameworks / Conectores Externos (`connectors/`)** | TensorFlow / Keras (Deep MLP & 2D-CNN Topográfica), `hls4ml` / Vitis HLS 2022.1 |
-| **Armazenamento (`repositories/`)** | Dataset Bruto em CSV (~71 GB no SSD Externo) e Cache Binário `.npz` (~150 MB) |
-| **Hardware Alvo** | Digilent Zybo Z7-20 (`XC7Z020-1CLG400C`) e AMD ZCU104 (`XCZU7EV`) |
+| **Status** | Refatorado (Base-Service QI Tech — Escopos 1–3) & Linha A Validada em Silício (Zybo Z7-20) |
+| **Data** | 2026-12-15 |
+| **Frameworks / Conectores Externos (`connectors/`)** | TensorFlow / Keras (Deep MLP, BioMLP Dual-Stream, 2D-CNN), Scikit-Learn (Ridge), Vitis HLS / Vivado 2024.2 (`v++ -c --mode hls`) + PYNQ 3.0.1 |
+| **Armazenamento (`repositories/`)** | Dataset Bruto em CSV (~71 GB no SSD Externo), Cache Binário `.npz` (`FeatureSet`) e Checkpoints/Resultados (`results_repository.py`) |
+| **Hardware Alvo** | Digilent Zybo Z7-20 (`xc7z020clg400-1`, validada em silício), Zybo Z7-10 (`xc7z010clg400-1`) e AMD ZCU104 (`xczu7ev-ffvc1156-2-e`) |
 
 ---
 
@@ -33,11 +33,11 @@ Seguindo a diretriz de desenhar o estado e as fronteiras antes dos fluxos, o sis
 
 | Camada | Arquivo / Pacote | Pergunta que Responde | O que NÃO Faz |
 | :--- | :--- | :--- | :--- |
-| **`domain/`** | `src/emg_loso/domain/entities.py`<br>`src/emg_loso/domain/enums.py`<br>`src/emg_loso/domain/exceptions.py`<br>`src/emg_loso/domain/ports.py` | Quais entidades, estados de repetição e invariantes físicas existem? Quais combinações configuram *Data Leakage* ou violação de contrato? | Tocar no sistema de arquivos (`.csv` / `.npz`), importar TensorFlow/Keras ou executar loops de sujeitos. |
-| **`domain/signal/`** | `src/emg_loso/domain/signal/filtering.py`<br>`src/emg_loso/domain/signal/windowing.py`<br>`src/emg_loso/domain/signal/features.py`<br>`src/emg_loso/domain/signal/topography.py` | Como condiciono o sinal em 20 Hz, sincronizo $2052.52\text{ Hz} \leftrightarrow 100\text{ Hz}$ em janelas causais de 150 ms e extraio tensores `(N, 384)` e `(N, 8, 8, 6)` sem estado (*Pipes & Filters*)? | Saber de qual arquivo CSV o array veio, salvar cache no disco ou conhecer a arquitetura da rede neural. |
-| **`controllers/`** | `src/emg_loso/controllers/loso_controller.py` | Pode ou não pode entrar no treino do Fold $k$? O cache `.npz` já existe? Qual o desempenho *Zero-Shot* (`rep2`) e quanto ganha após adaptar apenas a cabeça linear (`rep0+rep1`)? | Calcular filtro Butterworth na mão, ler CSV bruto linha a linha ou definir camadas internas do Keras. |
-| **`connectors/`** | `src/emg_loso/connectors/mlp_connector.py`<br>`src/emg_loso/connectors/cnn2d_connector.py`<br>`src/emg_loso/connectors/hls4ml_connector.py` | Como encapsulo uma rede Deep Learning com *Backbone* congelável ($f_\theta$) + Cabeça Linear adaptável ($W, \mathbf{b}$) e traduzo para C++ HLS? | Decidir quais sujeitos pertencem ao treino/teste, calcular `StandardScaler` global ou ler diretórios do SSD. |
-| **`repositories/`** | `src/emg_loso/repositories/csv_repository.py`<br>`src/emg_loso/repositories/cache_repository.py` | Como descubro as 48 gravações válidas de um sujeito no disco, leio CSVs de 70 MB em `float32` e persisto/carrego o lote compactado `.npz`? | Filtrar sinal, extrair `RMS`/`MAV`/`WL` ou decidir hiperparâmetros de treinamento. |
+| **`domain/`** | `src/emg_loso/domain/entities.py`<br>`src/emg_loso/domain/enums.py`<br>`src/emg_loso/domain/exceptions.py`<br>`src/emg_loso/domain/ports.py`<br>`src/emg_loso/domain/quantization.py` | Quais entidades, `FeatureSet` (`TD_CLASSIC_384`, `MLD_BFM_192`), estados de repetição, invariantes físicas e aritmética `ap_fixed` (`FixedPointSpec`) existem? | Tocar no sistema de arquivos (`.csv` / `.npz`), importar TensorFlow/Keras ou executar loops de sujeitos. |
+| **`domain/signal/`** | `src/emg_loso/domain/signal/filtering.py`<br>`src/emg_loso/domain/signal/windowing.py`<br>`src/emg_loso/domain/signal/features.py`<br>`src/emg_loso/domain/signal/topography.py`<br>`src/emg_loso/domain/signal/temporal.py` | Como condiciono o sinal em 20 Hz, sincronizo $2052.52\text{ Hz} \leftrightarrow 100\text{ Hz}$ em janelas causais de 150 ms, extraio features plugáveis (`FeatureExtractorPort` / `TimeDomainFeatureExtractor`) e aplico contexto temporal + `OutEMA` sem estado? | Saber de qual arquivo CSV o array veio, salvar cache no disco ou conhecer a arquitetura da rede neural. |
+| **`controllers/`** | `src/emg_loso/controllers/loso_controller.py`<br>`src/emg_loso/controllers/temporal_loso_controller.py`<br>`src/emg_loso/controllers/hls_export_controller.py`<br>`src/emg_loso/controllers/metrics.py` | Como orquestro os folds LOSO (instantâneo, temporal causal, estudo UDA e geração golden bit-accurate para HLS) garantindo a barreira anti-*leakage* sem importar frameworks ML? | Calcular filtro Butterworth na mão, ler/gravar arquivos em disco ou definir camadas internas do Keras. |
+| **`connectors/`** | `src/emg_loso/connectors/ridge_connector.py`<br>`src/emg_loso/connectors/mlp_connector.py`<br>`src/emg_loso/connectors/biomlp_connector.py`<br>`src/emg_loso/connectors/cnn2d_connector.py`<br>`src/emg_loso/connectors/hls_export_connector.py`<br>`src/emg_loso/connectors/hls_codegen.py` | Como encapsulo modelos Keras/Ridge com *Backbone* congelável ($f_\theta$) + Cabeça Linear adaptável ($W, \mathbf{b}$), aplico BN folding e emito headers C++ `.h` para Vitis HLS? | Decidir quais sujeitos pertencem ao treino/teste, calcular `StandardScaler` global ou ler diretórios do SSD. |
+| **`repositories/`** | `src/emg_loso/repositories/csv_repository.py`<br>`src/emg_loso/repositories/cache_repository.py`<br>`src/emg_loso/repositories/results_repository.py` | Como descubro gravações válidas no SSD, persisto/carrego caches `.npz` parametrizados por `FeatureSet` e salvo checkpoints/CSVs/JSONs de resultados? | Filtrar sinal, calcular métricas clínicas ou decidir hiperparâmetros de treinamento. |
 
 ---
 

@@ -57,6 +57,53 @@ def split_edc_fds_features(x_flat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate(edc_parts, axis=1), np.concatenate(fds_parts, axis=1)
 
 
+def assemble_lagged_batch(
+    x_base: np.ndarray, lag_idx: np.ndarray, rows: np.ndarray
+) -> np.ndarray:
+    """Monta `[x(t), x(t-d1), x(t-d2), ...]` apenas para o lote `rows`."""
+    parts = [x_base[rows]]
+    for k in range(lag_idx.shape[1]):
+        parts.append(x_base[lag_idx[rows, k]])
+    return np.concatenate(parts, axis=1)
+
+
+class TemporalBioMlpSequence(tf.keras.utils.Sequence):
+    """Gerador de lotes sob demanda para BioMLP-Temporal (~4,7 MB/lote em vez de 15,5 GB)."""
+
+    def __init__(
+        self,
+        x_base: np.ndarray,
+        lag_idx: np.ndarray,
+        y: np.ndarray,
+        indices: np.ndarray,
+        batch_size: int,
+        shuffle: bool,
+        seed: int,
+    ) -> None:
+        super().__init__()
+        self.x_base = x_base
+        self.lag_idx = lag_idx
+        self.y = y
+        self.indices = indices.copy()
+        self.batch_size = batch_size
+        self.shuffle = shuffle
+        self.rng = np.random.default_rng(seed)
+
+    def __len__(self) -> int:
+        return int(np.ceil(len(self.indices) / self.batch_size))
+
+    def __getitem__(self, idx: int) -> tuple[tuple[np.ndarray, np.ndarray], np.ndarray]:
+        start = idx * self.batch_size
+        b = self.indices[start : start + self.batch_size]
+        x_cat = assemble_lagged_batch(self.x_base, self.lag_idx, b)
+        x_edc, x_fds = split_edc_fds_features(x_cat)
+        return (x_edc, x_fds), self.y[b]
+
+    def on_epoch_end(self) -> None:
+        if self.shuffle:
+            self.rng.shuffle(self.indices)
+
+
 @dataclass(frozen=True, slots=True)
 class BioMlpConfig:
     """Hiperparâmetros do plugin `BioMLPRegressor` (Dual-Stream EDC/FDS)."""
@@ -200,6 +247,61 @@ class BioMLPRegressor:
             seed=self.cfg.seed,
         )
 
+        self.model.fit(
+            train_seq,
+            validation_data=val_seq,
+            epochs=self.cfg.epochs,
+            callbacks=cb_list,
+            verbose=0,
+        )
+
+    def fit_backbone_lagged(
+        self,
+        x_base: np.ndarray,
+        lag_idx: np.ndarray,
+        y_train: np.ndarray,
+    ) -> None:
+        """Treina o backbone com montagem causal de lags sob demanda (anti-OOM)."""
+        self.backbone.trainable = True
+        self.head.trainable = True
+
+        self.model.compile(
+            optimizer=optimizers.Adam(learning_rate=self.cfg.learning_rate),
+            loss="mse",
+        )
+
+        n_samples = len(x_base)
+        all_idx = np.arange(n_samples)
+        cb_list: list[callbacks.Callback] = []
+        val_seq = None
+
+        if self.cfg.validation_split > 0.0 and n_samples > 100:
+            rng = np.random.default_rng(self.cfg.seed)
+            perm = rng.permutation(n_samples)
+            n_val = max(1, int(n_samples * self.cfg.validation_split))
+            val_idx, train_idx = perm[:n_val], perm[n_val:]
+            val_seq = TemporalBioMlpSequence(
+                x_base, lag_idx, y_train, val_idx, batch_size=1024, shuffle=False, seed=self.cfg.seed
+            )
+            cb_list.append(
+                callbacks.EarlyStopping(
+                    monitor="val_loss",
+                    patience=self.cfg.early_stopping_patience,
+                    restore_best_weights=True,
+                )
+            )
+        else:
+            train_idx = all_idx
+
+        train_seq = TemporalBioMlpSequence(
+            x_base,
+            lag_idx,
+            y_train,
+            train_idx,
+            batch_size=self.cfg.batch_size,
+            shuffle=True,
+            seed=self.cfg.seed,
+        )
         self.model.fit(
             train_seq,
             validation_data=val_seq,

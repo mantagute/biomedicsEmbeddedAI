@@ -3,6 +3,8 @@
 from emg_loso.connectors.biomlp_connector import (
     BioMLPRegressor,
     BioMlpConfig,
+    TemporalBioMlpSequence,
+    assemble_lagged_batch,
     split_edc_fds_features,
 )
 from emg_loso.connectors.cnn2d_connector import Cnn2dConfig, TopographicCNN2D
@@ -36,7 +38,9 @@ __all__ = [
     "MlpConfig",
     "QuantizationReport",
     "RidgeRegressor",
+    "TemporalBioMlpSequence",
     "TopographicCNN2D",
+    "assemble_lagged_batch",
     "export_golden_sequence_to_hls_header",
     "export_weights_to_hls_header",
     "extract_folded_biomlp_layers",
