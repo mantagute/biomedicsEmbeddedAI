@@ -155,18 +155,26 @@ def _element_byte_stride(width: int, base: int, high: int, depth: int) -> int:
     return stride
 
 
-def write_axi_array(mmio: object, base: int, stride: int, values: List[int]) -> None:
-    """Escreve vetor em ap_memory AXI4-Lite respeitando packing de 16/32 bits."""
+def write_axi_array(
+    mmio: object, base: int, stride: int, values: List[int] | np.ndarray
+) -> None:
+    """Escreve vetor em ap_memory AXI4-Lite usando slice vetorizado quando possível."""
+    mmio_arr = getattr(mmio, "array", None)
+    if stride == 4 and mmio_arr is not None:
+        w0 = base >> 2
+        mmio_arr[w0 : w0 + len(values)] = values
+        return
+
     if stride == 4:
         for i, val in enumerate(values):
-            mmio.write(base + 4 * i, val)
+            mmio.write(base + 4 * i, int(val))
     elif stride == 2:
         n = len(values)
         for i in range(0, n, 2):
             addr = base + 2 * i  # sempre alinhado em 4 bytes
-            lo = values[i] & 0xFFFF
+            lo = int(values[i]) & 0xFFFF
             if i + 1 < n:
-                hi = values[i + 1] & 0xFFFF
+                hi = int(values[i + 1]) & 0xFFFF
             else:
                 hi = (mmio.read(addr) >> 16) & 0xFFFF
             mmio.write(addr, (hi << 16) | lo)
@@ -177,7 +185,7 @@ def write_axi_array(mmio: object, base: int, stride: int, values: List[int]) -> 
             cur = mmio.read(addr) if (i + 4 > n) else 0
             word = 0
             for lane in range(4):
-                byte_val = (values[i + lane] & 0xFF) if (i + lane < n) else ((cur >> (8 * lane)) & 0xFF)
+                byte_val = (int(values[i + lane]) & 0xFF) if (i + lane < n) else ((cur >> (8 * lane)) & 0xFF)
                 word |= byte_val << (8 * lane)
             mmio.write(addr, word)
 
@@ -185,7 +193,23 @@ def write_axi_array(mmio: object, base: int, stride: int, values: List[int]) -> 
 def read_axi_array(mmio: object, base: int, stride: int, depth: int, width: int) -> List[int]:
     """Lê vetor de ap_memory AXI4-Lite respeitando packing de 16/32 bits."""
     mask = (1 << width) - 1
+    mmio_arr = getattr(mmio, "array", None)
     out: List[int] = []
+    if stride == 4 and mmio_arr is not None:
+        w0 = base >> 2
+        words = mmio_arr[w0 : w0 + depth]
+        return [int(w) & mask for w in words]
+    if stride == 2 and mmio_arr is not None:
+        w0 = base >> 2
+        n_words = (depth + 1) // 2
+        words = mmio_arr[w0 : w0 + n_words]
+        for idx, word in enumerate(words):
+            w_int = int(word)
+            out.append(w_int & mask)
+            if (2 * idx + 1) < depth:
+                out.append((w_int >> 16) & mask)
+        return out
+
     if stride == 4:
         for i in range(depth):
             out.append(mmio.read(base + 4 * i) & mask)
@@ -310,28 +334,49 @@ def run_benchmark(args: argparse.Namespace) -> int:
     ol = Overlay(str(bit_path))
     ip = _resolve_hls_ip(ol, str(spec["top_fn"]))
     mmio = ip.mmio
+    mmio_arr = getattr(mmio, "array", None)
+
+    x_payload: List[List[int] | np.ndarray] = (
+        [np.asarray(row, dtype=np.uint32) for row in x_encoded]
+        if (in_stride == 4 and mmio_arr is not None)
+        else x_encoded
+    )
 
     ctrl_off = reg_map["ap_ctrl"]
     rst_off = reg_map["reset_state"]
     x_base = reg_map["x_raw_base"]
     y_base = reg_map["y_angles_base"]
+    ctrl_idx = ctrl_off >> 2
+    rst_idx = rst_off >> 2
 
-    def run_single_pass() -> Tuple[np.ndarray, List[int], List[int]]:
+    def run_single_pass() -> Tuple[np.ndarray, List[int], List[int], List[int], List[int]]:
         y_hw = np.zeros((n_steps, n_dofs), dtype=np.float64)
+        write_ns: List[int] = []
         pl_ns: List[int] = []
+        read_ns: List[int] = []
         e2e_ns: List[int] = []
 
         for t in range(n_steps):
             t_e2e_start = time.perf_counter_ns()
-            write_axi_array(mmio, x_base, in_stride, x_encoded[t])
-            mmio.write(rst_off, 1 if t == 0 else 0)
+            write_axi_array(mmio, x_base, in_stride, x_payload[t])
+            if mmio_arr is not None:
+                mmio_arr[rst_idx] = 1 if t == 0 else 0
+            else:
+                mmio.write(rst_off, 1 if t == 0 else 0)
 
             t_pl_start = time.perf_counter_ns()
-            mmio.write(ctrl_off, 0x01)  # ap_start
-            deadline = t_pl_start + 1_000_000_000  # timeout 1.0 s
-            while (mmio.read(ctrl_off) & 0x02) == 0:  # ap_done (bit 1)
-                if time.perf_counter_ns() > deadline:
-                    raise TimeoutError(f"Timeout esperando ap_done no passo t={t}.")
+            if mmio_arr is not None:
+                mmio_arr[ctrl_idx] = 0x01  # ap_start
+                deadline = t_pl_start + 1_000_000_000  # timeout 1.0 s
+                while (int(mmio_arr[ctrl_idx]) & 0x02) == 0:  # ap_done (bit 1)
+                    if time.perf_counter_ns() > deadline:
+                        raise TimeoutError(f"Timeout esperando ap_done no passo t={t}.")
+            else:
+                mmio.write(ctrl_off, 0x01)  # ap_start
+                deadline = t_pl_start + 1_000_000_000  # timeout 1.0 s
+                while (mmio.read(ctrl_off) & 0x02) == 0:  # ap_done (bit 1)
+                    if time.perf_counter_ns() > deadline:
+                        raise TimeoutError(f"Timeout esperando ap_done no passo t={t}.")
             t_pl_end = time.perf_counter_ns()
 
             raw_y = read_axi_array(mmio, y_base, out_stride, n_dofs, out_w)
@@ -339,20 +384,26 @@ def run_benchmark(args: argparse.Namespace) -> int:
 
             for d in range(n_dofs):
                 y_hw[t, d] = decode_ap_fixed(raw_y[d], out_w, out_f)
+            write_ns.append(t_pl_start - t_e2e_start)
             pl_ns.append(t_pl_end - t_pl_start)
+            read_ns.append(t_e2e_end - t_pl_end)
             e2e_ns.append(t_e2e_end - t_e2e_start)
 
-        return y_hw, pl_ns, e2e_ns
+        return y_hw, write_ns, pl_ns, read_ns, e2e_ns
 
     for _ in range(args.n_warmup):
         run_single_pass()
 
+    all_write_ns: List[int] = []
     all_pl_ns: List[int] = []
+    all_read_ns: List[int] = []
     all_e2e_ns: List[int] = []
     last_y_hw = np.zeros((n_steps, n_dofs), dtype=np.float64)
     for _ in range(args.repeat):
-        last_y_hw, pl_ns, e2e_ns = run_single_pass()
+        last_y_hw, write_ns, pl_ns, read_ns, e2e_ns = run_single_pass()
+        all_write_ns.extend(write_ns)
         all_pl_ns.extend(pl_ns)
+        all_read_ns.extend(read_ns)
         all_e2e_ns.extend(e2e_ns)
 
     diff = last_y_hw - y_ref
@@ -360,7 +411,9 @@ def run_benchmark(args: argparse.Namespace) -> int:
     max_abs_err = float(np.max(abs_err))
     rmse = float(np.sqrt(np.mean(diff ** 2)))
 
+    wr_mean, wr_p95, wr_max = _summarize_us(all_write_ns)
     pl_mean, pl_p95, pl_max = _summarize_us(all_pl_ns)
+    rd_mean, rd_p95, rd_max = _summarize_us(all_read_ns)
     e2e_mean, e2e_p95, e2e_max = _summarize_us(all_e2e_ns)
 
     print("==================================================================")
@@ -368,7 +421,9 @@ def run_benchmark(args: argparse.Namespace) -> int:
     print(f"Passos: {n_steps} | Warmup: {args.n_warmup} | Repeticoes: {args.repeat}")
     print(f"Max Abs Error vs. Golden : {max_abs_err:.6f} deg")
     print(f"RMSE vs. Golden          : {rmse:.6f} deg")
+    print(f"Latencia MMIO Write (us) : mean={wr_mean:.2f} | p95={wr_p95:.2f} | max={wr_max:.2f}")
     print(f"Latencia PL pura (us)    : mean={pl_mean:.2f} | p95={pl_p95:.2f} | max={pl_max:.2f}")
+    print(f"Latencia MMIO Read (us)  : mean={rd_mean:.2f} | p95={rd_p95:.2f} | max={rd_max:.2f}")
     print(f"Latencia E2E+MMIO (us)   : mean={e2e_mean:.2f} | p95={e2e_p95:.2f} | max={e2e_max:.2f}")
     print("==================================================================")
     print("Ultimo passo (t=19) FPGA vs. Golden (deg):")
