@@ -47,6 +47,17 @@ if {[file exists $cnn_weights] && [file exists $cnn_golden]} {
     puts "INFO: topographic_cnn2d pulado (cnn2d_weights.h / golden_sample.h ausentes)."
 }
 
+# Filtro opcional: BOARDS=zynq7020 (lista separada por virgula). Padrao: todas.
+set boards_sel [get_env_default "BOARDS" ""]
+if {$boards_sel ne ""} {
+    set sel [split $boards_sel ","]
+    set filtered {}
+    foreach b $boards { if {[lindex $b 0] in $sel} { lappend filtered $b } }
+    set boards $filtered
+}
+# EXPORT_IP=1 exporta o IP (ip_catalog) para uso no Vivado
+set export_ip [get_env_default "EXPORT_IP" "0"]
+
 foreach model_spec $models {
     lassign $model_spec m_name top_fn src_file tb_file
     set prj_dir [file join $build_root "prj_${m_name}"]
@@ -85,6 +96,12 @@ foreach model_spec $models {
         if {$run_cosim == 1} {
             if {[catch {cosim_design} err]} {
                 puts "WARN: cosim_design falhou em $m_name / $b_name: $err"
+            }
+        }
+
+        if {$export_ip == 1 && $run_impl != 1} {
+            if {[catch {export_design -format ip_catalog} err]} {
+                puts "WARN: export_design falhou em $m_name / $b_name: $err"
             }
         }
 
