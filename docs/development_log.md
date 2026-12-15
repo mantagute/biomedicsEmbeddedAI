@@ -488,3 +488,125 @@ Escalamos a normalização não-supervisionada (`PS-Norm + UDA`, flag `--per-sub
 1. **Único Modelo com $R^2$ Zero-Shot Médio Positivo ($N=21$):** O **`BioMLP-Temporal + UDA`** é o único modelo da ablação a atingir $R^2$ médio positivo em Zero-Shot (**`+0.052 ± 0.765`**, com `16/21` sujeitos positivos e `Sub010 = +0.583`, `Sub019 = +0.491`, `Sub001 = +0.449`, usando **0 rótulos Vicon** e **0 LUTs/DSPs extras na FPGA**), além do menor erro (`24.54°` vs. `33.07°` no `Ridge-Temporal`) e maior correlação (`0.630`).
 2. **Estabilidade Recorde na Personalização (`SD RMSE = 2.82°`):** No regime personalizado, entregou o **menor desvio padrão entre os 21 participantes** (`SD RMSE = 2.82°` e `SD R² = 0.100`, contra `4.93°` / `0.187` no `Ridge-Temporal`), elevando o outlier `Sub019` de `-0.166` (`35.57°`) no `Ridge-Temporal` e `+0.313` (`27.84°`) no `BioMLP-Temporal (Global)` para **`+0.634` (`19.81°`)**.
 3. **Análise Clínica (`fig4`, `fig5` e `table_clinical_breakdown.md`):** No `Sub001` (`rep2`), `ap_fixed<18, 8>` preservou **100% da acurácia do `float32`** em todas as faixas (`All Tasks`: `R² = 0.6437` vs. `0.6429`; `0.50 Hz`: `0.6547`; `0.75 Hz`: `0.6311`, mantendo NRMSE idêntico em `13.69%`), alcançando **`R² = 0.7235` (`r = 0.8650`, `RMSE = 14.79°`)** nas tarefas funcionais de preensão combinada (`Tasks 6–8`, e `R² = 0.4325` já em UDA Zero-Shot!).
+
+---
+
+### 4.7 Validação Física em Silício na Zybo Z7-20 (Vivado 2024.2 & PYNQ 3.0.1)
+
+Os dois kernels da Fronteira de Pareto (`BioMLP-Temporal` e `Ridge-Temporal`) foram sintetizados, implementados pós-*Place & Route* no **Vivado / Vitis HLS 2024.2** (Windows) e validados fisicamente em silício na placa **Digilent Zybo Z7-20** (`xc7z020clg400-1`, PYNQ 3.0.1 *Belfast* rodando Ubuntu 22.04 em ARM Cortex-A9).
+
+#### Adaptações de Toolchain (Windows + Vivado 2024.2 → PYNQ 3.0.1)
+1. **Fluxo HLS Unificado (`v++ -c --mode hls` + `.cfg`):** No Vitis HLS 2024.2 no Windows, o fluxo Tcl legado (`vitis_hls -f`) grava caminhos relativos inconsistentes para arquivos de design em `add_files`. Migramos para [`biomlp_temporal.cfg`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/biomlp_temporal.cfg) e [`ridge_temporal.cfg`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/ridge_temporal.cfg) via `v++ -c --mode hls` (que já empacota o IP `ip_catalog`).
+2. **Alinhamento de Arredondamento `AP_RND_INF`:** Em [`hls_fixed_types.hpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/hls_fixed_types.hpp), substituímos `AP_RND` (*half-up*) por `AP_RND_INF` (*half-away-from-zero*, equivalente ao `std::round` / `_q_half_away` do Python). Sem isso, o `BioMLP` já passava com `0.076°`, mas com `AP_RND_INF` atingiu **`0.033203°`** na C-Simulation (e no `Ridge`, `0.269531°`).
+3. **Limite de 260 Caracteres no Windows (`subst W:`):** Os nomes internos de `ring_buf` gerados pelo Vitis HLS excederam 260 bytes no caminho completo do usuário durante a etapa de síntese do Block Design; o mapeamento temporário `subst W: <repo>` resolveu sem alterar o repositório.
+4. **Block Design sem `board_files` (`FCLK_CLK0 = 50 MHz`):** Em [`build_vivado_overlay.tcl`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/build_vivado_overlay.tcl), instanciamos `processing_system7:5.5` (`PCW_CRYSTAL_PERIPHERAL_FREQMHZ = 33.333333`) ligado diretamente à porta `s_axi_CTRL` via `M_AXI_GP0` (já que o FSBL/Linux do PYNQ inicializa DDR e MIO no boot), exportando `.bit`, `.hwh`, `*_hw.h` e relatórios pós-implementação. O benchmark em placa roda via [`run_pynq_benchmark.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_pynq_benchmark.py).
+
+---
+
+#### Tabela Consolidada Global em Silício — Os 7 Critérios (`xc7z020clg400-1` @ 50 MHz)
+
+*(Medições reais na Zybo Z7-20 sobre 20 passos sequenciais × 10 repetições = 200 inferências por modelo, após 1 passagem completa de warmup; área, timing e potência extraídos dos relatórios pós-implementação do Vivado 2024.2).*
+
+| Critério / Métrica | `BioMLP-Temporal` (`ap_fixed<18,8>`) | `Ridge-Temporal` (`ap_fixed<16,8>`) | Leitura Comparativa |
+| :--- | :---: | :---: | :--- |
+| **1. Slice LUTs** *(de 53.200)* | **`1.762` (`3,31%`)** | `2.422` (`4,55%`) | `BioMLP` usa **27,3% menos LUTs** |
+| **1. Flip-Flops (`Slice Registers`)** *(de 106.400)* | `1.495` (`1,41%`) | **`1.025` (`0,96%`)** | Ambos < 1,5% da Z7-20 |
+| **2. Blocos DSP (`DSP48E1`)** *(de 220)* | `6` (`2,73%`) | **`3` (`1,36%`)** | Reúso extremo via `II = 1` |
+| **2. Memórias BRAM (`36Kb Tiles`)** *(de 140)* | `22,5` (`16,07%`) | **`7,5` (`5,36%`)** | Recurso dominante (`31k` vs. `5,7k` pesos) |
+| **3. Latência PL pura (`mean / p95 / max`)** | `628,77 / 619,73 / 1.675,53 µs` | **`216,91 / 217,10 / 1.120,81 µs`** | `Ridge` `2,90×` menor na PL; ambos < 0,65 ms |
+| **3. Latência MMIO Write / Read (`mean`)** | `150,30 / 60,34 µs` | `148,35 / 67,65 µs` | Slice NumPy `mmio.array` (`~10,3 MB/s`) |
+| **3. Latência E2E + MMIO (`mean / p95 / max`)** | `839,41 / 827,92 / 1.893,77 µs` | **`432,91 / 439,19 / 1.390,45 µs`** | Ganho de **9,1×** / **16,9×** vs. loop Python (`~7,5 ms`) |
+| **4. Throughput PL pura (@ 50 MHz)** | `1.590 inf/s` | **`4.610 inf/s`** | **15,9×** e **46,1×** acima dos 100 Hz |
+| **4. Throughput E2E real na Zybo** | `1.191 inf/s` | **`2.310 inf/s`** | **11,9×** e **23,1×** acima dos 100 Hz |
+| **5. WNS / WHS pós-Route (@ 50 MHz)** | **`+9,762 ns` / `+0,039 ns`** | `+8,464 ns` / `+0,030 ns` | `0` violações (`4.901` e `2.960` endpoints) |
+| **5. Frequência Máxima Física ($f_{\max}$)** | **`97,68 MHz`** | `86,69 MHz` | `BioMLP` fecha **+11 MHz acima** do `Ridge` |
+| **6. Erro Silício vs. Golden (`Max / RMSE`)** | **`0,033203°` / `0,014872°`** | `0,269531°` / `0,068574°` | **Bit-exact** com C-Sim; `BioMLP` **4,6×** mais preciso |
+| **6. Preditivo LOSO ($N=21$, Zero-Shot / Pers.)** | **`R² = +0,052` / `RMSE = 18,30 ± 2,82°`** *(UDA)* | `R² = -0,983` / `RMSE = 18,23 ± 4,93°` | `BioMLP` único Zero-Shot positivo e menor variância |
+| **Potência Dinâmica PL isolada** *(sem PS7)* | **`30 mW`** *(Clk 4, Logic 5, Sig 7, BRAM 12, DSP 2)* | `38 mW` *(Clk 3, Logic 15, Sig 14, BRAM 5, DSP 1)* | `BioMLP` consome **21% menos na PL** |
+| **Potência Total SoC (PS7 + PL + Static)** | `1,694 W` *(PS7 `1,525 W`, Static `0,139 W`)* | `1,701 W` *(PS7 `1,525 W`, Static `0,138 W`)* | Dominada pelo subsistema ARM Cortex-A9 |
+| **Energia PL pura / inferência** | `18,9 µJ` | **`8,2 µJ`** | Compatível com prótese portátil a bateria |
+
+---
+
+#### Camada 1 — Fundamentação Pedagógica (Intuição e Explicação Didática)
+
+1. **O chip realmente acertou a conta?**
+   Sim — com fidelidade praticamente idêntica ao software. Os ângulos dos 5 dedos variam em dezenas de graus (ex.: `-32°` a `+25°` na sequência golden). Na placa física, o **`BioMLP-Temporal`** desviou no máximo **`0,033°`** (e **`0,015°`** na média) em relação ao Python — menos de um trigésimo de grau, imperceptível mecanicamente em qualquer prótese ou órtese. Já o **`Ridge-Temporal`** desviou até **`0,270°`** (`0,069°` RMSE), ainda pequeno na prática, porém ~4,6× menos preciso numericamente.
+
+2. **É rápido o suficiente para tempo real (100 Hz)?**
+   O sistema de HD-sEMG/Vicon entrega um quadro novo a cada **10 milissegundos (`10.000 µs`)**. Contando **tudo** — enviar os 384 atributos do processador ARM para a FPGA, calcular na lógica reconfigurável e ler os 5 ângulos de volta —, o **`BioMLP`** levou **`0,84 ms`** (`839 µs`) e o **`Ridge`** levou **`0,43 ms`** (`433 µs`). Isso deixa **mais de 91% da janela de 10 ms livre** para aquisição de sinal, extração de features ou controle de atuadores.
+
+3. **A lição do "cozinheiro rápido vs. garçom lento" (Otimização de Interface PS–PL):**
+   Na primeira medição na Zybo, a FPGA calculava em `0,64 ms`, mas o tempo total batia **`7,66 ms`**. O motivo não era o hardware: o script Python fazia um laço de 384 chamadas individuais `mmio.write()`, como um garçom levando 1 grão de arroz por viagem até a cozinha (~`18 µs` por viagem = `7 ms` só de transporte). Ao trocar o laço por uma cópia em bloco vetorizada (`mmio.array[...]`, em C via NumPy) — **sem recompilar o bitstream** —, o envio caiu de `7.000 µs` para **`150 µs`** (47× mais rápido), derrubando o tempo total do `BioMLP` para **`0,84 ms`** (**9,1×** de ganho) e o do `Ridge` para **`0,43 ms`** (**16,9×** de ganho).
+
+4. **Por que a rede neural (`BioMLP`) gastou menos LUTs e menos energia na PL que o modelo linear (`Ridge`)?**
+   Parece contraditório, já que o `BioMLP` tem ~5,4× mais parâmetros (`31.157` vs. `5.765`). A analogia é usar peças que **encaixam direto em ferramentas prontas** versus peças que obrigam a **improvisar com ferramentas genéricas**:
+   - Na FPGA, existem blocos físicos dedicados para multiplicação rápida (**DSP48E1**), que aceitam entradas de até **18 bits** de largura.
+   - O `BioMLP` foi projetado especificamente em **`ap_fixed<18, 8>`**, onde as ativações e pesos principais (até 18 bits) encaixam na porta B dos blocos **DSP48E1** (`25×18` bits), alocando **6 DSPs** dedicados e deixando a lógica genérica quase ociosa (`1.762 LUTs`, apenas `5 mW`).
+   - O `Ridge` faz multiplicações de **`24×24` bits** (`ap_fixed<24,12>` / acumulador `48` bits) no seu loop principal, ultrapassando o limite de 18 bits em ambos os operandos. Como resultado, o Vivado usou apenas **3 DSPs** mas precisou implementar mais aritmética e roteamento em lógica genérica (`2.422 LUTs`, triplicando o gasto em `Slice Logic` de `5 mW` para `15 mW` e tornando o caminho mais lento).
+
+5. **O que aperta se formos para uma FPGA menor (ex.: Zybo Z7-10)?**
+   Como os dois circuitos processam uma operação por ciclo em fila (*pipeline*), quase não gastam "calculadoras" (`DSPs` < 8% mesmo na Z7-10). O que aperta primeiro em chips menores é a **"estante de memória" interna (BRAM)** para guardar os `31.157` pesos do `BioMLP` e o histórico temporal (`22,5` tiles = **37,5%** de toda a BRAM da Zynq-7010).
+
+---
+
+#### Camada 2 — Aprofundamento Técnico (Fundamentação para Artigo / Defesa)
+
+1. **Equivalência *Bit-Exact* C-Simulation $\leftrightarrow$ Silício e Sensibilidade Numérica:**
+   O erro máximo medido fisicamente na Zybo Z7-20 igualou exatamente o erro da C-Simulation em software (`0,033203°` no `BioMLP` e `0,269531°` no `Ridge`). Isso comprova ausência de violações de *timing* no silício, integridade do protocolo `s_axi_CTRL` (`ap_ctrl_hs`) e persistência coerente do *ring buffer* de 11 posições (`t`, `t-5`, `t-10`) e do acumulador `OutEMA (>> 2)` ao longo de 200 inferências consecutivas com reinicialização via `reset_state`. Numericamente, a discrepância de `4,6×` no RMSE (`0,014872°` vs. `0,068574°`) decorre do passo de quantização (`2^-10` em `ap_fixed<18,8>` vs. `2^-8` em `ap_fixed<16,8>`) e da amplificação linear direta no `Ridge` (onde 1 LSB na padronização Z-score multiplica pelo maior peso `69,81`, produzindo `0,2695°`).
+
+2. **Microarquitetura DSP48E1 (`25×18`) e Inversão de LUTs, $f_{\max}$ e Potência Dinâmica:**
+   Pós-*Place & Route* a `50 MHz` (`T_clk = 20 ns`), o `BioMLP` obteve `WNS = +9,762 ns` ($f_{\max} = \frac{1000}{20 - 9,762} = 97,68\text{ MHz}$) contra `WNS = +8,464 ns` ($f_{\max} = 86,69\text{ MHz}$) do `Ridge` — uma vantagem de **`+10,99 MHz`**. Os logs de síntese explicam essa inversão estrutural: nos laços principais das camadas EDC/FDS (`mul_16s_24s_40` e `mul_17s_24s_41`), o `BioMLP` mantém um dos operandos dentro dos 18 bits da porta B do `DSP48E1` (`25×18`), alocando `6` DSPs com apenas `1.762 LUTs` e `5 mW` em `Slice Logic`. Já o `Ridge` instancia `mul_24s_24s_48` no loop de inferência, onde ambos os operandos (`24` bits) excedem a largura de `18` bits, resultando em `3` DSPs e maior pressão de síntese em LUTs (`2.422 LUTs`, `+37,5%` sobre o `BioMLP`), além de elevar a potência de `Slice Logic` (`15 mW` vs. `5 mW`) e `Signals` (`14 mW` vs. `7 mW`). O único recurso em que o `BioMLP` é mais custoso é BRAM (`22,5` vs. `7,5` tiles, `+7 mW`), refletindo diretamente a razão `5,4×` no número de parâmetros (`31.157` vs. `5.765`).
+
+3. **Lei de Amdahl no Acoplamento PS–PL e Determinismo de Sistema Operacional:**
+   Na arquitetura inicial com laço Python (`mmio.write()` por amostra), o transporte AXI4-Lite dominava **91,6%–96,7%** da latência E2E (`~7,0 ms` de `7,30–7,66 ms`). A vetorização via `mmio.array` transferiu `384 × 4 B = 1.536 B` em `~150 µs` (`~10,3 MB/s` sustentados em AXI4-Lite sem DMA), devolvendo o protagonismo à computação na PL (`74,9%` do E2E no `BioMLP`: `628,77 µs` de `839,41 µs`). Observa-se ainda que `p95 < mean` no `BioMLP` (`827,92 µs` vs. `839,41 µs`, com pico `max = 1.893,77 µs`): o acelerador físico tem determinismo estrito em `~31.400` ciclos (`~628 µs` @ 50 MHz), enquanto picos isolados de `~1 ms` são artefatos de preempção do escalonador Linux não-RT no ARM Cortex-A9. Caso futuras arquiteturas (ex.: janelas longas ou CNNs) aumentem o volume de entrada, a migração de `s_axilite` para `AXI4-Stream` + `AXI-DMA` elimina completamente esse *polling* e a cópia via CPU.
+
+4. **Balanço Energético SoC vs. PL:**
+   Os relatórios de potência mostram `1,694 W` (`BioMLP`) e `1,701 W` (`Ridge`) no chip completo, mas **`1,525 W` (~90%)** vêm do subsistema de processamento ARM (`PS7`) rodando Ubuntu/PYNQ e apenas **`30 mW`** (`BioMLP`) e **`38 mW`** (`Ridge`) correspondem à potência dinâmica da lógica programável (`PL`). Isso resulta em uma energia de computação pura de **`18,9 µJ/inferência`** no `BioMLP` e **`8,2 µJ/inferência`** no `Ridge`, viabilizando operação contínua de longa duração em sistemas vestíveis/protéticos (especialmente se o estágio de controle migrar para *bare-metal* ou Cortex-R5 em SoCs UltraScale+).
+
+5. **Critério 7 — Limitações de Implementação e Escalabilidade Multi-FPGA:**
+   Projetando a utilização física pós-implementação medida na Zynq-7020 contra os tetos de silício das três plataformas alvo do projeto:
+
+   | Plataforma FPGA | LUTs (Disp.) | FFs (Disp.) | DSPs (Disp.) | BRAM 36Kb (Disp.) | Ocupação `BioMLP` (`1.762 LUT / 1.495 FF / 6 DSP / 22,5 BRAM`) | Ocupação `Ridge` (`2.422 LUT / 1.025 FF / 3 DSP / 7,5 BRAM`) |
+   | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+   | **Zybo Z7-10** (`xc7z010`) | `17.600` | `35.200` | `80` | `60` | `10,0%` / `4,2%` / `7,5%` / **`37,5%`** | `13,8%` / `2,9%` / `3,8%` / `12,5%` |
+   | **Zybo Z7-20** (`xc7z020`, medido) | `53.200` | `106.400` | `220` | `140` | `3,3%` / `1,4%` / `2,7%` / `16,1%` | `4,6%` / `1,0%` / `1,4%` / `5,4%` |
+   | **AMD ZCU104** (`xczu7ev`) | `230.400` | `460.800` | `1.728` | `312` | `0,8%` / `0,3%` / `0,3%` / `7,2%` | `1,1%` / `0,2%` / `0,2%` / `2,4%` |
+
+   - **Gargalo em dispositivos de baixo custo (Zynq-7010):** Ambos os modelos cabem sem necessidade de corte arquitetural, mas a **BRAM (`37,5%`)** é o primeiro recurso a limitar expansão no `BioMLP`. Modelos com camadas ocultas maiores ou convoluções espaço-temporais exigiriam quantização `int8`, *pruning* estruturado ou *streaming* de pesos da DDR via `AXI-DMA`.
+   - **Margem em dispositivos de alto desempenho (ZCU104):** A folga acima de `92%` em todos os recursos permite aplicar `#pragma HLS UNROLL` parcial nos laços internos (reduzindo a latência PL para `< 50 µs`), operar a `> 150 MHz` em `DSP48E2` (`27×18`) e mover o pré-processamento HD-sEMG (`RMS`, `MAV`, `WL` nos 128 canais a `2052,52 Hz`) integralmente para a PL.
+
+---
+
+## 5. Fase 4: Decisão Estratégica (Linha B — MLD-BFM) & Plano de Refatoração Arquitetural (Padrão QI Tech)
+
+### 5.1 Decisão Oficial — Linha B (Features Biomédicas Extremas: MLD-BFM → FPGA)
+
+Com a **Linha A** (features simples `RMS/MAV/WL` + decoder com viés anatômico `BioMLP-Temporal` vs. `Ridge-Temporal`) validada ponta a ponta no protocolo LOSO ($N=21$) e fisicamente em silício na **Zybo Z7-20**, fica definida a próxima linha experimental do projeto baseada no framework **MLD-BFM** (*Multichannel Linear Descriptors + Block Field Method*, Molinari & Elias, 2026):
+
+- **Pergunta Científica de Co-Design:** Em sistemas embarcado-clínicos de HD-sEMG, vale mais investir orçamento computacional em **features físicas/espaciais sofisticadas** (`MLD-BFM`: $\Sigma$ *Effective Field Strength*, $\Phi$ *Field Strength Variation Rate* e $\Omega$ *Spatial Complexity* em blocos `2×2`, reduzindo a entrada de `384` para **`192` features**) acopladas a um decoder compacto, ou em **features simples no domínio do tempo** (`RMS/MAV/WL`) acopladas a uma rede neural com viés anatômico (`BioMLP-Temporal`)?
+- **Pré-requisito de Engenharia:** Antes de implementar o extrator `MLD-BFM`, o repositório passará por uma refatoração incremental no padrão **Base-Service (QI Tech)**, dividida em escopos pequenos, isolados e verificáveis (sem reescritas *big-bang* e sem acoplar experimentos em scripts monolíticos).
+
+---
+
+### 5.2 Auditoria Arquitetural (Desvios Identificados em Relação ao Padrão QI Tech)
+
+A revisão do pacote `emg_loso_regression/` apontou cinco desvios em relação à filosofia definida originalmente em [`ARCHITECTURE.md`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/docs/ARCHITECTURE.md):
+
+1. **Scripts gordos e vazamento entre scripts (`scripts/`):** [`run_temporal_loso.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_temporal_loso.py) (`362` linhas), [`run_uda_and_calibration_study.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_uda_and_calibration_study.py) (`319` linhas) e [`export_hls_project.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/export_hls_project.py) (`236` linhas) importam diretamente `tensorflow` e `sklearn` e realizam *cross-imports* entre scripts (`from run_loso_benchmark import ...`, `from run_temporal_loso import ...`), burlando a camada `controllers/`.
+2. **Extração de features acoplada a 384 canais (`domain/` + `repositories/`):** [`features.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/domain/signal/features.py) e [`cache_repository.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/repositories/cache_repository.py) assumem `x_flat (384,)` (`RMS/MAV/WL`) fixo, sem `FeatureSet` enum nem `FeatureExtractorPort` em [`ports.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/domain/ports.py).
+3. **Acoplamento de responsabilidades em `hls_export_connector.py` (`467` linhas):** [`hls_export_connector.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/connectors/hls_export_connector.py) concentra aritmética pura de ponto fixo (`FixedPointSpec`, `quantize_ap_fixed` — que pertence ao domínio), *folding* de `BatchNormalization` do Keras (conector) e emissão de código C++ `.h` (geração de artefatos).
+4. **Dispersão de artefatos de hardware (`hls/` vs. `scripts/`):** Arquivos de síntese HLS (`.cpp`, `.hpp`, `.cfg`, `.tcl`), construção de overlay Vivado ([`build_vivado_overlay.tcl`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/build_vivado_overlay.tcl)) e benchmark em placa ([`run_pynq_benchmark.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_pynq_benchmark.py)) estão distribuídos sem uma fronteira clara de ciclo de vida de hardware.
+5. **Defasagem documental:** [`emg_loso_regression/docs/ARCHITECTURE.md`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/docs/ARCHITECTURE.md) e [`emg_loso_regression/README.md`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/README.md) ainda referenciam `hls4ml_connector.py` e `Vitis HLS 2022.1`, não refletindo a arquitetura real em produção (`v++ -c --mode hls` 2024.2 + Vivado 2024.2 + PYNQ 3.0.1).
+
+---
+
+### 5.3 Escopos Menores de Desenvolvimento (Padrão QI Tech — 1 Escopo por Ciclo)
+
+| Escopo | Camadas Alvo | Objetivo Central | Critério de Pronto (DoD) |
+| :--- | :--- | :--- | :--- |
+| **Escopo 1 — Contratos de Domínio & Extração Plugável** | `domain/`, `repositories/` | Criar `FeatureSet` enum (`TD_CLASSIC_384`, `MLD_BFM_192`) e `FeatureExtractorPort`; mover `FixedPointSpec` e quantização `ap_fixed` para `domain/quantization.py`; parametrizar `CacheRepository` por `FeatureSet`. | Testes de contrato (`test_domain_contracts.py`) e cache passando sem alterar resultados da Linha A. |
+| **Escopo 2 — Controllers Puros & CLIs Finas** | `controllers/`, `scripts/` | Mover orquestração temporal, estudo UDA, *checkpointing* e exportação HLS para `controllers/` (`TemporalLosoController`, `UdaStudyController`, `HlsExportController`); eliminar 100% dos *cross-imports* entre scripts e remover `tensorflow`/`sklearn` de `scripts/*.py`. | `scripts/*.py` atuando apenas como *entrypoints* CLI finos; suíte `pytest` verde. |
+| **Escopo 3 — Separação de Conectores, Hardware & Docs** | `connectors/`, `hardware/`, `docs/` | Fatiar `hls_export_connector.py` (folding Keras vs. gerador de headers C++); unificar artefatos de silício sob `hardware/{hls,vivado,pynq}`; atualizar `ARCHITECTURE.md` e `README.md` para Vivado 2024.2 + PYNQ 3.0.1. | `parse_hls_reports` e C-Simulation passando; documentação sincronizada com a árvore real. |
+| **Escopo 4 — Linha B: Extrator MLD-BFM & Benchmark LOSO ($N=21$)** | `domain/signal/`, `tests/`, `results/` | Implementar $\Sigma$, $\Phi$ e $\Omega$ em blocos `2×2` (`192` features) obedecendo `FeatureExtractorPort`; validar invariantes matemáticas em testes unitários e rodar LOSO ($N=21$) para `Ridge-Temporal` e `BioMLP-Temporal (+ UDA)`. | Tabela comparativa justa Linha A (`384`) vs. Linha B (`192`) nos 21 sujeitos (`R²`, `RMSE`, `r`). |
+| **Escopo 5 — Co-Design & Silício da Linha B na Zybo Z7-20** | `hardware/`, `docs/` | Exportar kernels `192` features (`v++ -c --mode hls`), gerar overlays Vivado 2024.2, medir custo real do extrator `MLD-BFM` (ARM vs. PL) e consolidar a tabela mestra Linha A vs. Linha B nos 7 critérios (+ projeção Z7-10 / ZCU104). | Resultados em silício da Linha B medidos na Zybo Z7-20 e registrados no `development_log.md`. |
