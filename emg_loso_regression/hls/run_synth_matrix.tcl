@@ -12,6 +12,9 @@
 set script_dir [file dirname [file normalize [info script]]]
 set build_root [file join $script_dir "hls_build"]
 file mkdir $build_root
+# Windows/Vitis HLS 2024.2: caminhos absolutos em add_files quebram o csynth.
+# Entramos na pasta dos fontes e usamos nomes relativos.
+cd $script_dir
 
 proc get_env_default {var_name default_val} {
     if {[info exists ::env($var_name)] && $::env($var_name) ne ""} {
@@ -61,8 +64,8 @@ set export_ip [get_env_default "EXPORT_IP" "0"]
 foreach model_spec $models {
     lassign $model_spec m_name top_fn src_file tb_file
     set prj_dir [file join $build_root "prj_${m_name}"]
-    set src_path [file join $script_dir $src_file]
-    set tb_path  [file join $script_dir $tb_file]
+    set src_path $src_file
+    set tb_path  $tb_file
 
     puts "=================================================================="
     puts "Projeto: $prj_dir | Top: $top_fn | Clock: ${clock_ns} ns"
