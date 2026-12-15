@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <cmath>
 
-enum ap_q_mode { AP_RND = 0, AP_TRN = 1 };
+enum ap_q_mode { AP_RND = 0, AP_RND_INF = 3, AP_TRN = 5 };
 enum ap_o_mode { AP_SAT = 0, AP_WRAP = 1 };
 
 template <int W, int I, ap_q_mode Q = AP_RND, ap_o_mode O = AP_SAT>
@@ -21,7 +21,11 @@ private:
         const double step = std::ldexp(1.0, -(W - I));
         const double min_v = -std::ldexp(1.0, I - 1);
         const double max_v = std::ldexp(1.0, I - 1) - step;
-        double q = (Q == AP_RND) ? std::round(x / step) * step : std::floor(x / step) * step;
+        // AP_RND = half-up (+inf), AP_RND_INF = half-away-from-zero (std::round),
+        // AP_TRN = floor -- mesma semantica do <ap_fixed.h> real.
+        double q = (Q == AP_RND_INF) ? std::round(x / step) * step
+                 : (Q == AP_RND)     ? std::floor(x / step + 0.5) * step
+                                     : std::floor(x / step) * step;
         return std::clamp(q, min_v, max_v);
     }
 
@@ -50,9 +54,12 @@ public:
 // - BioMLP-Temporal: ap_fixed<18, 8> (nativo 25x18 / 27x18 nos DSP48E1/E2, erro 0.01°)
 // - Ridge-Temporal:  ap_fixed<16, 8> (zero degradação vs float32)
 // - Acumulador MAC:  ap_fixed<32, 16> (zero overflow intermediário)
-typedef ap_fixed<24, 12, AP_RND, AP_SAT> hls_raw_t;
-typedef ap_fixed<18, 8, AP_RND, AP_SAT> hls_bio_t;
-typedef ap_fixed<16, 8, AP_RND, AP_SAT> hls_ridge_t;
-typedef ap_fixed<32, 16, AP_RND, AP_SAT> hls_acc_t;
+// AP_RND_INF (half-away-from-zero) casa bit-a-bit com o golden Python
+// (_q_half_away / std::round). Com AP_RND (half-up) o Vitis diverge 1 LSB na
+// padronizacao -> 0.2695 deg no Ridge (peso max 69.81).
+typedef ap_fixed<24, 12, AP_RND_INF, AP_SAT> hls_raw_t;
+typedef ap_fixed<18, 8, AP_RND_INF, AP_SAT> hls_bio_t;
+typedef ap_fixed<16, 8, AP_RND_INF, AP_SAT> hls_ridge_t;
+typedef ap_fixed<32, 16, AP_RND_INF, AP_SAT> hls_acc_t;
 
 #endif // HLS_FIXED_TYPES_HPP
