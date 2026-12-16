@@ -211,6 +211,7 @@ def run_temporal_fold(
     elif model_key == "biomlp_temporal":
         cfg = BioMlpConfig(
             n_temporal_blocks=1 + len(lags),
+            n_features_per_muscle=x_train.shape[1] // 2,
             branch_units=branch_units,
             fusion_units=fusion_units,
             epochs=epochs,
@@ -298,7 +299,9 @@ def eval_uda_fold_both_models(
 
     # 2) BioMLP-Temporal
     cfg = BioMlpConfig(
-        n_temporal_blocks=1 + len(lags), branch_units=24, fusion_units=64,
+        n_temporal_blocks=1 + len(lags),
+        n_features_per_muscle=x_tr.shape[1] // 2,  
+        branch_units=24, fusion_units=64,
         epochs=epochs, batch_size=batch_size, ridge_alpha=10.0,
     )
     bio = BioMLPRegressor(cfg)

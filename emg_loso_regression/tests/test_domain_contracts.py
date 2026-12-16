@@ -16,6 +16,7 @@ from emg_loso.domain.ports import FeatureExtractorPort
 from emg_loso.domain.quantization import FixedPointSpec, quantize_ap_fixed, quantize_half_away
 from emg_loso.domain.signal.features import TimeDomainFeatureExtractor
 from emg_loso.repositories.results_repository import load_fold_checkpoint, save_fold_checkpoint
+from emg_loso.repositories.cache_repository import NpzSubjectCacheRepository
 
 
 class TestDomainContracts(unittest.TestCase):
@@ -59,23 +60,25 @@ class TestDomainContracts(unittest.TestCase):
 
     def test_feature_set_contracts_and_td_extractor(self) -> None:
         self.assertEqual(FeatureSet.TD_CLASSIC_384.n_features, 384)
-        self.assertEqual(FeatureSet.MLD_BFM_192.n_features, 192)
+        self.assertEqual(FeatureSet.TD_CLASSIC_384.n_features_per_muscle, 192)
+        self.assertEqual(FeatureSet.MLD_BFM_96.n_features, 96)
+        self.assertEqual(FeatureSet.MLD_BFM_96.n_features_per_muscle, 48)
 
         y = np.zeros((4, 5), dtype=np.float32)
         reps = np.array([0, 0, 2, 2], dtype=np.int8)
         tasks = np.ones(4, dtype=np.int8)
         freqs = np.full(4, 50, dtype=np.int8)
 
-        ds_192 = SubjectDataset(
+        ds_96 = SubjectDataset(
             "Sub001",
-            np.zeros((4, 192 * 3), dtype=np.float32),
+            np.zeros((4, 96 * 4), dtype=np.float32),  # 4 lags = 384 features
             y,
             reps,
             tasks,
             freqs,
-            feature_set=FeatureSet.MLD_BFM_192,
+            feature_set=FeatureSet.MLD_BFM_96,
         )
-        self.assertEqual(ds_192.feature_set, FeatureSet.MLD_BFM_192)
+        self.assertEqual(ds_96.feature_set, FeatureSet.MLD_BFM_96)
         with self.assertRaises(InvalidSignalShapeError):
             SubjectDataset(
                 "Sub001",
@@ -84,7 +87,7 @@ class TestDomainContracts(unittest.TestCase):
                 reps,
                 tasks,
                 freqs,
-                feature_set=FeatureSet.MLD_BFM_192,
+                feature_set=FeatureSet.MLD_BFM_96,
             )
 
         extractor: FeatureExtractorPort = TimeDomainFeatureExtractor(normalize_wl=True)
@@ -120,6 +123,22 @@ class TestDomainContracts(unittest.TestCase):
             loaded = load_fold_checkpoint(ckpt_path)
             self.assertEqual(loaded, fold)
 
+    def test_cache_repository_roundtrip_preserves_mld_bfm_96(self) -> None:
+        ds = SubjectDataset(
+            subject="Sub001",
+            x_flat=np.ones((6, 96), dtype=np.float32),
+            y_angles=np.zeros((6, 5), dtype=np.float32),
+            rep_ids=np.array([0, 0, 1, 1, 2, 2], dtype=np.int8),
+            task_ids=np.ones(6, dtype=np.int8),
+            freq_codes=np.full(6, 50, dtype=np.int8),
+            feature_set=FeatureSet.MLD_BFM_96,
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            repo = NpzSubjectCacheRepository(tmpdir, feature_set=FeatureSet.MLD_BFM_96)
+            repo.save_subject(ds)
+            loaded = repo.load_subject("Sub001")
+            self.assertEqual(loaded.feature_set, FeatureSet.MLD_BFM_96)
+            self.assertEqual(loaded.x_flat.shape, (6, 96))
 
 if __name__ == "__main__":
     unittest.main()

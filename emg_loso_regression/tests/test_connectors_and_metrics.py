@@ -46,6 +46,28 @@ class TestConnectorsAndMetrics(unittest.TestCase):
         self.assertEqual(fds3.shape, (1, 576))
         np.testing.assert_array_equal(edc3[0, 192:256], np.arange(0, 64) + 1000.0)
 
+    def test_split_edc_fds_mld_bfm_96_single_and_temporal(self) -> None:
+        row = np.arange(96, dtype=np.float32)[None, :]
+        x_edc, x_fds = split_edc_fds_features(row, n_features_per_muscle=48)
+
+        self.assertEqual(x_edc.shape, (1, 48))
+        self.assertEqual(x_fds.shape, (1, 48))
+        # EDC = Sigma[0:16], Phi[32:48], Omega[64:80]
+        np.testing.assert_array_equal(x_edc[0, 0:16], np.arange(0, 16))
+        np.testing.assert_array_equal(x_edc[0, 16:32], np.arange(32, 48))
+        np.testing.assert_array_equal(x_edc[0, 32:48], np.arange(64, 80))
+        # FDS = Sigma[16:32], Phi[48:64], Omega[80:96]
+        np.testing.assert_array_equal(x_fds[0, 0:16], np.arange(16, 32))
+        np.testing.assert_array_equal(x_fds[0, 16:32], np.arange(48, 64))
+        np.testing.assert_array_equal(x_fds[0, 32:48], np.arange(80, 96))
+
+        # 3 blocos temporais (96 * 3 = 288 -> 144 EDC + 144 FDS)
+        row3 = np.concatenate([row, row + 1000.0, row + 2000.0], axis=1)
+        edc3, fds3 = split_edc_fds_features(row3, n_features_per_muscle=48)
+        self.assertEqual(edc3.shape, (1, 144))
+        self.assertEqual(fds3.shape, (1, 144))
+        np.testing.assert_array_equal(edc3[0, 48:64], np.arange(0, 16) + 1000.0)
+
     def test_ridge_regressor_chunked_recovers_linear_truth(self) -> None:
         rng = np.random.default_rng(42)
         x = rng.standard_normal((500, 16)).astype(np.float32)

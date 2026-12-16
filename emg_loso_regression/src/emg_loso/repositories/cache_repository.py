@@ -20,7 +20,9 @@ import numpy as np
 
 from emg_loso.domain.entities import SignalProcessingConfig, SubjectDataset
 from emg_loso.domain.enums import FeatureSet
-from emg_loso.domain.signal.topography import extract_recording_representations
+from emg_loso.domain.ports import FeatureExtractorPort
+from emg_loso.domain.signal.features import TimeDomainFeatureExtractor
+from emg_loso.domain.signal.windowing import make_causal_windows_multidof
 from emg_loso.repositories.csv_repository import (
     discover_subject_recordings,
     load_angles_dataframe,
@@ -103,8 +105,12 @@ def build_subject_dataset_from_csv(
     normalize_wl: bool = True,
     extra_excluded: set[str] | frozenset[str] = frozenset(),
     verbose: bool = True,
+    extractor: FeatureExtractorPort | None = None,
 ) -> SubjectDataset:
     """Processa todas as gravações válidas de um sujeito do CSV bruto até `SubjectDataset`."""
+    active_extractor: FeatureExtractorPort = (
+        extractor if extractor is not None else TimeDomainFeatureExtractor(normalize_wl=normalize_wl)
+    )
     recordings = discover_subject_recordings(
         raw_data_root=raw_data_root,
         subject=subject,
@@ -125,12 +131,12 @@ def build_subject_dataset_from_csv(
         emg = load_emg_array(rec.emg_path)
         angles = load_angles_dataframe(rec.angles_path)
 
-        x_flat, _, y_angles, _ = extract_recording_representations(
+        windows, y_angles, _ = make_causal_windows_multidof(
             emg_array=emg,
             angles_df=angles,
             cfg=cfg,
-            normalize_wl=normalize_wl,
         )
+        x_flat = active_extractor.extract(windows)
 
         n_win = len(x_flat)
         freq_int = 50 if rec.freq_code == "05" else 75
@@ -151,6 +157,7 @@ def build_subject_dataset_from_csv(
         rep_ids=np.concatenate(rep_list, axis=0),
         task_ids=np.concatenate(task_list, axis=0),
         freq_codes=np.concatenate(freq_list, axis=0),
+        feature_set=active_extractor.feature_set,
     )
 
 
@@ -162,6 +169,7 @@ def ensure_subjects_cached(
     normalize_wl: bool = True,
     overwrite: bool = False,
     verbose: bool = True,
+    extractor: FeatureExtractorPort | None = None,
 ) -> list[Path]:
     """Garante de forma idempotente que todos os sujeitos informados tenham cache `.npz`."""
     saved_paths: list[Path] = []
@@ -180,6 +188,7 @@ def ensure_subjects_cached(
             cfg=cfg,
             normalize_wl=normalize_wl,
             verbose=verbose,
+            extractor=extractor,
         )
         out_path = cache_repo.save_subject(ds)
         saved_paths.append(out_path)

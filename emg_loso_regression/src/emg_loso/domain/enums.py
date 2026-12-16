@@ -75,9 +75,20 @@ class FeatureSet(StrEnum):
     """Conjuntos de atributos suportados pelos extratores causais e pelo cache."""
 
     TD_CLASSIC_384 = "td_classic_384"
-    MLD_BFM_192 = "mld_bfm_192"
+    MLD_BFM_96 = "mld_bfm_96"
 
     @property
     def n_features(self) -> int:
         """Número de atributos base por janela temporal."""
-        return 384 if self == FeatureSet.TD_CLASSIC_384 else 192
+        return _FEATURE_SET_DIMS[self]
+
+    @property
+    def n_features_per_muscle(self) -> int:
+        """Número de atributos base por músculo (metade de `n_features`, pois há 2 grades)."""
+        return self.n_features // 2
+
+
+_FEATURE_SET_DIMS: Final[dict[FeatureSet, int]] = {
+    FeatureSet.TD_CLASSIC_384: 384,  # 2 grades × 64 eletrodos × 3 (RMS, MAV, WL)
+    FeatureSet.MLD_BFM_96: 96,       # 2 grades × 16 blocos 2x2 × 3 (Sigma, Phi, Omega)
+}

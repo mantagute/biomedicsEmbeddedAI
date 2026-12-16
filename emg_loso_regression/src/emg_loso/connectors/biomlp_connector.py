@@ -32,28 +32,35 @@ from emg_loso.config import CHANNELS_PER_GRID, N_DOFS, N_EMG_CHANNELS
 N_FEATURES_PER_MUSCLE = 3 * CHANNELS_PER_GRID  # 192 (RMS + MAV + WL por matriz 8x8)
 
 
-def split_edc_fds_features(x_flat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Particiona `(N, 384 * K)` em `(x_edc, x_fds)`, cada um com shape `(N, 192 * K)`."""
-    block_dim = 3 * N_EMG_CHANNELS  # 384
+def split_edc_fds_features(
+    x_flat: np.ndarray,
+    n_features_per_muscle: int = N_FEATURES_PER_MUSCLE,
+    n_descriptors: int = 3,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Particiona `(N, 2 * F * K)` em `(x_edc, x_fds)`, cada um com shape `(N, F * K)`.
+
+    Suporta tanto `TD_CLASSIC_384` (`n_features_per_muscle=192`, 64 eletrodos/músculo)
+    quanto `MLD_BFM_96` (`n_features_per_muscle=48`, 16 blocos 2x2/músculo).
+    """
+    block_dim = 2 * n_features_per_muscle
+    if n_features_per_muscle <= 0 or (n_features_per_muscle % n_descriptors) != 0:
+        raise ValueError(
+            f"n_features_per_muscle={n_features_per_muscle} deve ser múltiplo de {n_descriptors}."
+        )
     if x_flat.ndim != 2 or x_flat.shape[1] == 0 or (x_flat.shape[1] % block_dim) != 0:
         raise ValueError(
             f"Esperado array 2D com múltiplo de {block_dim} colunas; recebido {x_flat.shape}."
         )
+    units_per_muscle = n_features_per_muscle // n_descriptors
     n_blocks = x_flat.shape[1] // block_dim
     edc_parts = []
     fds_parts = []
     for k in range(n_blocks):
         off = k * block_dim
-        edc_parts.extend((
-            x_flat[:, off + 0 : off + 64],
-            x_flat[:, off + 128 : off + 192],
-            x_flat[:, off + 256 : off + 320],
-        ))
-        fds_parts.extend((
-            x_flat[:, off + 64 : off + 128],
-            x_flat[:, off + 192 : off + 256],
-            x_flat[:, off + 320 : off + 384],
-        ))
+        for d in range(n_descriptors):
+            d_off = off + d * (2 * units_per_muscle)
+            edc_parts.append(x_flat[:, d_off : d_off + units_per_muscle])
+            fds_parts.append(x_flat[:, d_off + units_per_muscle : d_off + 2 * units_per_muscle])
     return np.concatenate(edc_parts, axis=1), np.concatenate(fds_parts, axis=1)
 
 
@@ -79,6 +86,7 @@ class TemporalBioMlpSequence(tf.keras.utils.Sequence):
         batch_size: int,
         shuffle: bool,
         seed: int,
+        n_features_per_muscle: int = N_FEATURES_PER_MUSCLE,
     ) -> None:
         super().__init__()
         self.x_base = x_base
@@ -88,6 +96,7 @@ class TemporalBioMlpSequence(tf.keras.utils.Sequence):
         self.batch_size = batch_size
         self.shuffle = shuffle
         self.rng = np.random.default_rng(seed)
+        self.n_features_per_muscle = n_features_per_muscle  
 
     def __len__(self) -> int:
         return int(np.ceil(len(self.indices) / self.batch_size))
@@ -96,7 +105,7 @@ class TemporalBioMlpSequence(tf.keras.utils.Sequence):
         start = idx * self.batch_size
         b = self.indices[start : start + self.batch_size]
         x_cat = assemble_lagged_batch(self.x_base, self.lag_idx, b)
-        x_edc, x_fds = split_edc_fds_features(x_cat)
+        x_edc, x_fds = split_edc_fds_features(x_cat, self.n_features_per_muscle) 
         return (x_edc, x_fds), self.y[b]
 
     def on_epoch_end(self) -> None:
@@ -109,6 +118,7 @@ class BioMlpConfig:
     """Hiperparâmetros do plugin `BioMLPRegressor` (Dual-Stream EDC/FDS)."""
 
     n_temporal_blocks: int = 1
+    n_features_per_muscle: int = N_FEATURES_PER_MUSCLE 
     branch_units: int = 64
     fusion_units: int = 64
     dropout_rate: float = 0.2
@@ -135,6 +145,7 @@ class _DualStreamBatchSequence(tf.keras.utils.Sequence):
         batch_size: int,
         shuffle: bool,
         seed: int,
+        n_features_per_muscle: int = N_FEATURES_PER_MUSCLE,
     ) -> None:
         super().__init__()
         self.x_flat = x_flat
@@ -143,6 +154,7 @@ class _DualStreamBatchSequence(tf.keras.utils.Sequence):
         self.batch_size = batch_size
         self.shuffle = shuffle
         self.rng = np.random.default_rng(seed)
+        self.n_features_per_muscle = n_features_per_muscle 
 
     def __len__(self) -> int:
         return int(np.ceil(len(self.indices) / self.batch_size))
@@ -150,7 +162,9 @@ class _DualStreamBatchSequence(tf.keras.utils.Sequence):
     def __getitem__(self, idx: int) -> tuple[tuple[np.ndarray, np.ndarray], np.ndarray]:
         start = idx * self.batch_size
         batch_idx = self.indices[start : start + self.batch_size]
-        x_edc, x_fds = split_edc_fds_features(self.x_flat[batch_idx])
+        x_edc, x_fds = split_edc_fds_features(
+            self.x_flat[batch_idx], self.n_features_per_muscle 
+        )
         return (x_edc, x_fds), self.y[batch_idx]
 
     def on_epoch_end(self) -> None:
@@ -175,7 +189,7 @@ class BioMLPRegressor:
         )
 
     def _build_model(self) -> tuple[Model, Model, layers.Dense]:
-        branch_in_dim = N_FEATURES_PER_MUSCLE * self.cfg.n_temporal_blocks
+        branch_in_dim = self.cfg.n_features_per_muscle * self.cfg.n_temporal_blocks 
         edc_in = layers.Input(shape=(branch_in_dim,), name="edc_in")
         fds_in = layers.Input(shape=(branch_in_dim,), name="fds_in")
 
@@ -226,7 +240,8 @@ class BioMLPRegressor:
             n_val = max(1, int(n_samples * self.cfg.validation_split))
             val_idx, train_idx = perm[:n_val], perm[n_val:]
             val_seq = _DualStreamBatchSequence(
-                x_train, y_train, val_idx, batch_size=1024, shuffle=False, seed=self.cfg.seed
+                x_train, y_train, val_idx, batch_size=1024, shuffle=False, seed=self.cfg.seed,
+                n_features_per_muscle=self.cfg.n_features_per_muscle,  
             )
             cb_list.append(
                 callbacks.EarlyStopping(
@@ -245,6 +260,7 @@ class BioMLPRegressor:
             batch_size=self.cfg.batch_size,
             shuffle=True,
             seed=self.cfg.seed,
+            n_features_per_muscle=self.cfg.n_features_per_muscle,
         )
 
         self.model.fit(
@@ -281,7 +297,8 @@ class BioMLPRegressor:
             n_val = max(1, int(n_samples * self.cfg.validation_split))
             val_idx, train_idx = perm[:n_val], perm[n_val:]
             val_seq = TemporalBioMlpSequence(
-                x_base, lag_idx, y_train, val_idx, batch_size=1024, shuffle=False, seed=self.cfg.seed
+                x_base, lag_idx, y_train, val_idx, batch_size=1024, shuffle=False, seed=self.cfg.seed,
+                n_features_per_muscle=self.cfg.n_features_per_muscle,
             )
             cb_list.append(
                 callbacks.EarlyStopping(
@@ -301,6 +318,7 @@ class BioMLPRegressor:
             batch_size=self.cfg.batch_size,
             shuffle=True,
             seed=self.cfg.seed,
+            n_features_per_muscle=self.cfg.n_features_per_muscle,
         )
         self.model.fit(
             train_seq,
@@ -312,13 +330,13 @@ class BioMLPRegressor:
 
     def predict(self, x_eval: np.ndarray) -> np.ndarray:
         """Executa inferência em lote retornando `(N, 5)` em `float32`."""
-        x_edc, x_fds = split_edc_fds_features(x_eval)
+        x_edc, x_fds = split_edc_fds_features(x_eval, self.cfg.n_features_per_muscle)
         preds = self.model.predict((x_edc, x_fds), batch_size=1024, verbose=0)
         return np.asarray(preds, dtype=np.float32)
 
     def adapt_head(self, x_calib: np.ndarray, y_calib: np.ndarray) -> None:
         """Congela `f_θ` e recalibra apenas a camada linear `regression_head`."""
-        x_edc, x_fds = split_edc_fds_features(x_calib)
+        x_edc, x_fds = split_edc_fds_features(x_calib, self.cfg.n_features_per_muscle) 
         self.backbone.trainable = False
 
         if self.cfg.adaptation_mode == "ridge":
