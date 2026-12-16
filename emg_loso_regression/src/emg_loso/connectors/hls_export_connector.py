@@ -195,10 +195,14 @@ def simulate_biomlp_forward(
     x_eval: np.ndarray,
     folded_layers: list[FoldedLayerWeights],
     spec: FixedPointSpec | None = None,
+    n_features_per_muscle: int = 192,
 ) -> np.ndarray:
     """Forward pass NumPy (`float32` ou `ap_fixed`) para o `BioMLPRegressor` (Dual-Stream EDC/FDS)."""
     edc_l, fds_l, fus_l, head_l = folded_layers
-    x_edc, x_fds = split_edc_fds_features(x_eval.astype(np.float32, copy=False))
+    x_edc, x_fds = split_edc_fds_features(
+        x_eval.astype(np.float32, copy=False), 
+        n_features_per_muscle=n_features_per_muscle,
+    )
     if spec is not None:
         x_edc = quantize_ap_fixed(x_edc, spec)
         x_fds = quantize_ap_fixed(x_fds, spec)

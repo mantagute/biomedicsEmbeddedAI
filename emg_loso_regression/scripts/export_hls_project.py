@@ -48,6 +48,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--source-subjects", nargs="+", default=["Sub002", "Sub003"])
     p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--n-steps", type=int, default=20)
+    p.add_argument(
+        "--prefix",
+        type=str,
+        default="",
+        help="Prefixo opcional dos headers gerados (ex.: 'mld_' para Linha B).",
+    )
     return p.parse_args()
 
 
@@ -76,16 +82,20 @@ def main() -> None:
     )
     y_cal = tds.y_angles[cal_mask]
 
-    # Standardizer ajustado sobre os 384 canais base (1 bloco = shift-register da FPGA)
-    x_tr_base = np.concatenate([repo.load_subject(s).x_flat for s in args.source_subjects], axis=0)
-    scaler_384 = FeatureStandardizer().fit(x_tr_base)
-    assert scaler_384.mean_ is not None and scaler_384.scale_ is not None
-    scaler_1152 = FeatureStandardizer()
-    scaler_1152.mean_ = np.tile(scaler_384.mean_, 1 + len(lags))
-    scaler_1152.scale_ = np.tile(scaler_384.scale_, 1 + len(lags))
+    n_feat_per_muscle = tds.x_flat.shape[1] // 2  # 192 (Linha A) ou 48 (Linha B)
+    pfx = args.prefix
+    pfx_up = pfx.upper()
 
-    x_tr_s = scaler_1152.transform(x_tr, inplace=True)
-    x_cal_s = scaler_1152.transform(x_cal)
+    # Standardizer ajustado sobre os canais base (1 bloco = shift-register da FPGA)
+    x_tr_base = np.concatenate([repo.load_subject(s).x_flat for s in args.source_subjects], axis=0)
+    scaler_base = FeatureStandardizer().fit(x_tr_base)
+    assert scaler_base.mean_ is not None and scaler_base.scale_ is not None
+    scaler_lagged = FeatureStandardizer()
+    scaler_lagged.mean_ = np.tile(scaler_base.mean_, 1 + len(lags))
+    scaler_lagged.scale_ = np.tile(scaler_base.scale_, 1 + len(lags))
+
+    x_tr_s = scaler_lagged.transform(x_tr, inplace=True)
+    x_cal_s = scaler_lagged.transform(x_cal)
     x_raw_seq = find_clean_test_segment(tds, args.n_steps)
 
     raw_spec = FixedPointSpec(24, 12)
@@ -96,6 +106,7 @@ def main() -> None:
     bio = BioMLPRegressor(
         BioMlpConfig(
             n_temporal_blocks=1 + len(lags),
+            n_features_per_muscle=n_feat_per_muscle,
             branch_units=24,
             fusion_units=64,
             epochs=args.epochs,
@@ -108,24 +119,32 @@ def main() -> None:
     rep_bio = inspect_quantization_saturation(folded_bio, bio_spec)
 
     export_weights_to_hls_header(
-        args.hls_dir / "biomlp_weights.h",
+        args.hls_dir / f"{pfx}biomlp_weights.h",
         folded_bio,
         bio_spec,
-        standardizer=scaler_384,
-        guard_name="BIOMLP_WEIGHTS_H",
+        standardizer=scaler_base,
+        guard_name=f"{pfx_up}BIOMLP_WEIGHTS_H",
         weight_type="hls_bio_t",
         raw_type="hls_raw_t",
         use_shared_types_header=True,
     )
-    x_norm_bio = standardize_like_hls(x_raw_seq, scaler_384, raw_spec, bio_spec)
-    y_ref_bio = step_by_step_golden(x_norm_bio, lags, simulate_biomlp_forward, folded_bio, bio_spec)
+    x_norm_bio = standardize_like_hls(x_raw_seq, scaler_base, raw_spec, bio_spec)
+    y_ref_bio = step_by_step_golden(
+        x_norm_bio,
+        lags,
+        lambda x, layers, spec=None: simulate_biomlp_forward(
+            x, layers, spec=spec, n_features_per_muscle=n_feat_per_muscle
+        ),
+        folded_bio,
+        bio_spec,
+    )
     export_golden_sequence_to_hls_header(
-        args.hls_dir / "biomlp_golden.h",
+        args.hls_dir / f"{pfx}biomlp_golden.h",
         x_raw_seq,
         y_ref_bio,
         raw_type="hls_raw_t",
         out_type="hls_bio_t",
-        guard_name="BIOMLP_GOLDEN_H",
+        guard_name=f"{pfx_up}BIOMLP_GOLDEN_H",
     )
 
     # 3. Treinar, adaptar e exportar Ridge-Temporal (ap_fixed<16, 8>)
@@ -136,27 +155,29 @@ def main() -> None:
     rep_ridge = inspect_quantization_saturation(folded_ridge, ridge_spec)
 
     export_weights_to_hls_header(
-        args.hls_dir / "ridge_weights.h",
+        args.hls_dir / f"{pfx}ridge_weights.h",
         folded_ridge,
         ridge_spec,
-        standardizer=scaler_384,
-        guard_name="RIDGE_WEIGHTS_H",
+        standardizer=scaler_base,
+        guard_name=f"{pfx_up}RIDGE_WEIGHTS_H",
         weight_type="hls_ridge_t",
         raw_type="hls_raw_t",
         use_shared_types_header=True,
     )
-    x_norm_ridge = standardize_like_hls(x_raw_seq, scaler_384, raw_spec, ridge_spec)
-    y_ref_ridge = step_by_step_golden(x_norm_ridge, lags, simulate_ridge_forward, folded_ridge, ridge_spec)
+    x_norm_ridge = standardize_like_hls(x_raw_seq, scaler_base, raw_spec, ridge_spec)
+    y_ref_ridge = step_by_step_golden(
+        x_norm_ridge, lags, simulate_ridge_forward, folded_ridge, ridge_spec
+    )
     export_golden_sequence_to_hls_header(
-        args.hls_dir / "ridge_golden.h",
+        args.hls_dir / f"{pfx}ridge_golden.h",
         x_raw_seq,
         y_ref_ridge,
         raw_type="hls_raw_t",
         out_type="hls_ridge_t",
-        guard_name="RIDGE_GOLDEN_H",
+        guard_name=f"{pfx_up}RIDGE_GOLDEN_H",
     )
 
-    print("=== Exportação Vitis HLS Concluída ===")
+    print(f"=== Exportação Vitis HLS Concluída (features={tds.x_flat.shape[1]}, prefix='{pfx}') ===")
     print(
         f"BioMLP-Temporal: params={rep_bio.total_weights} (~{rep_bio.total_weights * 18 / 8 / 1024:.1f} KB em 18-bit) "
         f"| sat={rep_bio.n_saturated_weights} | max_w={rep_bio.max_abs_observed:.2f}"
