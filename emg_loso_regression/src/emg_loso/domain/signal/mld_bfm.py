@@ -138,11 +138,37 @@ def extract_mld_bfm_features(
     fs_hz: float = EMG_SAMPLE_RATE_HZ,
     eps: float = DEFAULT_EPS,
 ) -> np.ndarray:
-    """Extrai e concatena `[Sigma | Phi | Omega]` formando `(N, 96)` para `block_size=2`."""
+    """Extrai `[Sigma | Phi | Omega]` em passe único fundido (BLAS matmul + reuso de tr(C))."""
     blocks = partition_into_spatial_blocks(windows, block_size=block_size)
-    sigma = compute_sigma(blocks)
-    phi = compute_phi(blocks, fs_hz=fs_hz, eps=eps)
-    omega = compute_omega(blocks, eps=eps)
+    blocks_f32 = np.asarray(blocks, dtype=np.float32)
+    centered = blocks_f32 - np.mean(blocks_f32, axis=2, keepdims=True)
+    n_samples = centered.shape[2]
+    k_channels = centered.shape[3]
+
+    # 1) Covariância espacial (N, B, K, K) via BLAS matmul (fp32) -> promove só KxK para fp64
+    cov_f64 = (
+        np.matmul(centered.swapaxes(-1, -2), centered).astype(np.float64)
+        / float(n_samples)
+    )
+
+    # 2) Identidade algébrica: tr(C) / K == energia média do campo == Sigma^2
+    field_power = np.trace(cov_f64, axis1=-2, axis2=-1) / float(k_channels)
+    sigma = np.sqrt(np.maximum(field_power, 0.0)).astype(np.float32)
+
+    # 3) Phi reutiliza `field_power` sem re-elevar `centered` ao quadrado
+    diffs = np.diff(centered, axis=2)
+    diff_power = np.mean(np.square(diffs), axis=(2, 3), dtype=np.float64)
+    ratio = np.where(field_power > eps, diff_power / np.maximum(field_power, eps), 0.0)
+    phi = ((fs_hz / (2.0 * np.pi)) * np.sqrt(np.maximum(ratio, 0.0))).astype(np.float32)
+
+    # 4) Omega via eigvalsh no tensor minúsculo (N, B, 4, 4) em fp64
+    eigvals = np.maximum(np.linalg.eigvalsh(cov_f64), 0.0)
+    total_var = np.sum(eigvals, axis=-1, keepdims=True)
+    safe_total = np.where(total_var > eps, total_var, 1.0)
+    probs = np.where(total_var > eps, eigvals / safe_total, 0.0)
+    log_probs = np.where(probs > 0.0, np.log(np.where(probs > 0.0, probs, 1.0)), 0.0)
+    omega = np.exp(-np.sum(probs * log_probs, axis=-1)).astype(np.float32)
+
     return np.concatenate([sigma, phi, omega], axis=1).astype(np.float32, copy=False)
 
 @dataclass(frozen=True, slots=True)

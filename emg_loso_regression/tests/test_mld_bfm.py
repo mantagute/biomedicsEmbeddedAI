@@ -99,6 +99,18 @@ class TestMldBfmFeatures(unittest.TestCase):
         with self.assertRaises(ContractViolationError):
             MldBfmFeatureExtractor(block_size=4)
 
+    def test_fused_extractor_matches_reference_functions(self) -> None:
+        rng = np.random.default_rng(7)
+        windows = rng.standard_normal((4, 308, 128)).astype(np.float32)
+        blocks = partition_into_spatial_blocks(windows, block_size=2)
+
+        ref = np.concatenate(
+            [compute_sigma(blocks), compute_phi(blocks), compute_omega(blocks)],
+            axis=1,
+        )
+        fused = MldBfmFeatureExtractor().extract(windows)
+        np.testing.assert_allclose(fused, ref, rtol=1e-4, atol=1e-4)
+
 
 if __name__ == "__main__":
     unittest.main()
