@@ -3,6 +3,8 @@
 Motor de condicionamento de sinais, extração topográfica e regressão contínua de ângulos articulares dos 5 dedos (`thumb_z`, `index_z`, `middle_z`, `ring_z`, `little_z`) a partir de gravações de **HD-sEMG (128 canais, duas matrizes 8×8 sobre os músculos EDC e FDS)** sob o protocolo **Leave-One-Subject-Out (LOSO, $N = 21$)** com **Personalização por Transfer Learning (Head Adaptation)** e exportação para **Vitis HLS / FPGA**.
 
 > **Especificação Técnica (RFC):** Detalhes sobre o desenho do sistema, contratos de camadas, matriz de transição anti-*leakage*, fluxos de execução e *trade-offs* arquiteturais estão documentados na **[RFC-0001 (docs/ARCHITECTURE.md)](docs/ARCHITECTURE.md)**.
+>
+> **Fundamentação Científica & Defesa:** Comparação pedagógica e técnica de *trade-offs* entre modelos (Ridge vs. ML clássico, BioMLP Dual-Stream vs. MLP/CNN2D/RNN, UDA via PS-Norm vs. Head-TL) e co-design PS/PL em **[docs/SCIENTIFIC_RATIONALE.md](docs/SCIENTIFIC_RATIONALE.md)**.
 
 ---
 
