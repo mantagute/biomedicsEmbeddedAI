@@ -5,7 +5,13 @@
  */
 
 #include "mld_bfm_extract.hpp"
+#if defined(__VITIS_HLS__) || defined(__SYNTHESIS__)
+#include <hls_math.h>
+namespace mld_math = hls;
+#else
 #include <cmath>
+namespace mld_math = std;
+#endif
 
 namespace {
 
@@ -32,13 +38,13 @@ inline void jacobi_eigvals_4x4(float a[4][4], float eigvals[4]) {
             const int q = kPairs[idx][1];
             const float apq = a[p][q];
 
-            if (std::fabs(apq) > kEps) {
+            if (mld_math::fabs(apq) > kEps) {
                 const float app = a[p][p];
                 const float aqq = a[q][q];
                 const float tau = (aqq - app) / (2.0f * apq);
-                const float root = std::sqrt(1.0f + tau * tau);
+                const float root = mld_math::sqrt(1.0f + tau * tau);
                 const float t = (tau >= 0.0f) ? (1.0f / (tau + root)) : (-1.0f / (-tau + root));
-                const float c = 1.0f / std::sqrt(1.0f + t * t);
+                const float c = 1.0f / mld_math::sqrt(1.0f + t * t);
                 const float s = t * c;
 
                 a[p][p] = app - t * apq;
@@ -156,11 +162,11 @@ void mld_bfm_extract_core(
         }
 
         const float field_power = 0.25f * (cov[0][0] + cov[1][1] + cov[2][2] + cov[3][3]);
-        const float sigma = (field_power > 0.0f) ? std::sqrt(field_power) : 0.0f;
+        const float sigma = (field_power > 0.0f) ? mld_math::sqrt(field_power) : 0.0f;
 
         const float diff_power = sum_diff2[b] * inv_diff_den;
         const float phi = (field_power > kEps)
-            ? (phi_scale * std::sqrt(diff_power / field_power))
+            ? (phi_scale * mld_math::sqrt(diff_power / field_power))
             : 0.0f;
 
         float eigvals[4];
@@ -173,10 +179,10 @@ void mld_bfm_extract_core(
             for (int i = 0; i < 4; ++i) {
                 const float p = eigvals[i] / total_var;
                 if (p > 0.0f) {
-                    entropy -= p * std::log(p);
+                    entropy -= p * mld_math::log(p);
                 }
             }
-            omega = std::exp(entropy);
+            omega = mld_math::exp(entropy);
         }
 
         features_out[b] = sigma;
