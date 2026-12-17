@@ -687,3 +687,29 @@ Medido em modo *streaming* real (`1` janela `(1, 308, 128)`, `100` repetições 
 **Conclusão Definitiva de Co-Design:**
 1. Se a extração permanecer em **software no PS (`Python/NumPy`)**, a **Linha A (`TD_CLASSIC_384`)** vence no critério de tempo real estrito (`7,1–7,5 ms < 10 ms`), pois a economia de `0,23–0,43 ms` na PL da Linha B não compensa os `+10,31 ms` de covariância/autovalores no ARM.
 2. Por outro lado, como a **Linha B (`MLD_BFM_96`)** entrega a **melhor acurácia LOSO (`R² = 0,623`)**, menor variância inter-sujeito, inferência na PL de apenas **`64,3 µs` (`18 mW`)** e deixa **`>96%` da FPGA livre** (`2,57%` de LUTs), ela estabelece o próximo passo natural óbvio: **migrar a extração `MLD-BFM` (`32 × 4×4` covariâncias) para C/NEON no ARM ou IP dedicado na própria PL**, unindo `R² = 0,623` com `< 1 ms` ponta a ponta.
+
+---
+
+### 6.4 Fechamento do Co-Design: Acelerador *End-to-End* 100% na PL (`mld_e2e_ridge`, `S_AXI_HP0`)
+
+Implementamos e validamos em silício o acelerador unificado **[`mld_e2e_ridge.cpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/mld_e2e_ridge.cpp)** + **[`mld_bfm_extract.cpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/mld_bfm_extract.cpp)** conectando o PS diretamente à PL via barramento de alta velocidade **`m_axi GMEM` $\leftrightarrow$ `/ps7/S_AXI_HP0`** (`DDR @ 0x0000_0000`, `512 MB`):
+
+* **Fluxo 100% em Hardware (`PL @ 50 MHz`):** PS grava a janela bruta `(308, 128)` em buffer contíguo DMA (`pynq.allocate` + `flush`), a PL faz leitura *burst* única da DDR, acumula em passe único (`~2,4 KB` de RAM interna) as 32 covariâncias `4×4`, calcula os autovalores via **Jacobi Cíclico `4×4`** (4 varreduras fixas = 24 rotações Givens determinísticas), gera `[Sigma | Phi | Omega]` (96 features) e alimenta internamente o regressor **`mld_ridge_temporal`** (`288 -> 5` + `OutEMA >> 2`), devolvendo os `5` ângulos via AXI-Lite (`tb_mld_e2e_ridge.cpp`: **`0.0 deg diff`** bit-exact vs. pipeline separado).
+
+#### Recursos & Timing Vivado 2024.2 (`xc7z020clg400-1`, PL @ 50 MHz)
+* **Utilização:** **`12.460 LUTs`** (`23,42%` de `53.200`), **`12.415 FFs`** (`11,67%` de `106.400`), **`28 BRAM Tiles`** (`20,00%` de `140`), **`117 DSP48E1`** (`53,18%` de `220`).
+* **Temporização:** **`WNS = +6,617 ns`** ($f_{\max} = \mathbf{74,72\text{ MHz}}$, `0` endpoints violados).
+* **Potência:** **`1,840 W`** total no chip (`1,697 W` dinâmico, `0,144 W` estático), sendo **`169 mW` dinâmicos na PL** (`1,12 mJ` por janela E2E).
+* **Fronteira Multi-FPGA (7º Critério):** Por consumir **`117 DSP48E1`** devido aos operadores `float` de `Jacobi 4×4` + `log/exp/sqrt`, o acelerador *end-to-end* **excede** o orçamento da `xc7z010` (`80 DSPs`) e **exige** a `xc7z020` (`220 DSPs`), fechando quantitativamente a fronteira de escalabilidade entre os dois dispositivos.
+
+#### Medição Real na Zybo Z7-20 ([`run_pynq_e2e_benchmark.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/scripts/run_pynq_e2e_benchmark.py), 50 iterações após 5 warmup)
+
+| Etapa do Pipeline E2E (`EMG 308×128 -> 5 DoFs`) | Média (µs) | p95 (µs) | Máximo (µs) |
+| :--- | :---: | :---: | :---: |
+| **DMA Copy + Cache Flush (`PS -> DDR`)** | `425,12` | `473,03` | `532,77` |
+| **PL End-to-End (`MLD-BFM 96 + Jacobi 4×4 + Ridge`)** | **`6.609,01`** (`6,61 ms`) | `6.616,22` | `6.670,55` |
+| **MMIO Read (`5` ângulos `ap_fixed<16, 8>`)** | `163,87` | `175,55` | `219,08` |
+| **TOTAL Ponta a Ponta (`T_total`)** | **`7.198,00` (`7,198 ms`)** | **`7.257,63` (`7,26 ms`)** | **`7.363,44` (`7,36 ms`)** |
+
+* **Throughput Real Ponta a Ponta:** **`138,9 Hz`** (`151,3 Hz` na PL pura).
+* **Conclusão Final (A Lei de Amdahl Resolvida):** Migrar a extração `MLD-BFM` do Python/PS para a FPGA via `S_AXI_HP0` derrubou $T_{\text{total}}$ da Linha B de **`17,20 ms` (`58 Hz`) para `7,198 ms` (`138,9 Hz` — speedup de `2,39×`)**, cumprindo com **`2,80 ms` de folga** a restrição *hard real-time* de **`10 ms` (`100 Hz`)** enquanto entrega o recorde preditivo LOSO do projeto (**`R² = 0,623 ± 0,079`**, `RMSE = 17,18°`).

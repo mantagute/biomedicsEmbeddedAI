@@ -31,19 +31,19 @@ Em um SoC heterogêneo (**PS ARM Cortex-A9 + PL FPGA**), a latência real ponta 
 $$T_{\text{total}} = \underbrace{T_{\text{extração}}}_{\text{PS (ARM)}} + \underbrace{T_{\text{MMIO}}}_{\text{Barramento AXI}} + \underbrace{T_{\text{inferência}}}_{\text{PL (FPGA)}}$$
 
 * **Linha A (`TD_CLASSIC_384`):** pré-processamento trivial no PS (`6,69 ms` no ARM Cortex-A9), com vetor de entrada 4× maior na PL (`217–629 µs`) e barramento AXI (`150 µs` de escrita) — fecha **`7,13–7,53 ms`** ponta a ponta (**cumpre `< 10 ms` @ 100 Hz**).
-* **Linha B (`MLD_BFM_96`):** desloca inteligência fisiológica para a extração (`17,00 ms` em Python/NumPy no ARM Cortex-A9, `98%` do tempo total), entregando à FPGA uma entrada **4× mais enxuta** que reduz a PL para **`64,3–263,0 µs`** (`2,4×–3,4×` mais rápida) e economiza até `43,6%` de LUTs e `37,8%` de BRAM. O experimento no silício prova que, com a extração no PS em Python, o total fica em `17,2–17,4 ms`, indicando o co-design de mover a extração MLD-BFM para C/NEON ou para a própria PL (>96% da FPGA livre).
+* **Linha B (`MLD_BFM_96` — Split PS+PL vs. E2E 100% PL):** com extração em Python/NumPy no ARM Cortex-A9, consome `17,00 ms` no PS (`98,8%` do total) e apenas `64,3–263,0 µs` na PL, somando `17,2–17,4 ms`. Ao migrar a extração MLD-BFM + Jacobi `4×4` para a própria FPGA via `S_AXI_HP0` (**`mld_e2e_ridge`**), o tempo ponta a ponta cai **2,39×** para **`7,198 ms` (`138,9 Hz`)**, cumprindo com folga a meta de `< 10 ms` com `R² = 0,623`!
 
 ### Resultados Consolidados: Linha A (`TD_384`) vs. Linha B (`MLD_BFM_96`)
 
-| Dimensão | `Ridge-Temporal` (Linha A) | **`MLD Ridge-Temporal` (Linha B)** | `BioMLP-Temporal + UDA` (Linha A) | **`MLD BioMLP + UDA` (Linha B)** |
-| :--- | :---: | :---: | :---: | :---: |
-| **LOSO $R^2$ / RMSE (Pers., $N=21$)** | `0,570` / `18,23°` | **`0,623` / `17,18°`** | `0,561` / `18,30°` | **`0,585` / `17,74°`** ($p=0,024$) |
-| **LOSO $R^2$ / $r$ (Zero-Shot)** | `-0,983` / `0,513` *(sem UDA)* | `-0,015` / `0,593` | **`+0,052`** / `0,630` | `+0,045` / **`0,647`** |
-| **LUTs / BRAM / DSPs (`xc7z020`)** | `2.422` / `7,5` / `3` | **`1.367` / `6,5` / `4`** | `1.762` / `22,5` / `6` | **`1.735` / `14,0` / `6`** |
-| **Latência PL / E2E+MMIO (Zybo)** | `216,91` / `432,91 µs` | **`64,30` / `198,99 µs`** | `628,77` / `839,41 µs` | **`262,97` / `405,32 µs`** |
-| **Potência PL / Energia por inf.** | `38 mW` / `8,24 µJ` | **`18 mW` / `1,16 µJ`** | `30 mW` / `18,86 µJ` | **`23 mW` / `6,05 µJ`** |
-| **Erro Max em Silício vs. Golden** | `0,2695°` | **`0,0117°`** | `0,0332°` | **`0,0293°`** |
-| **Total PS(ARM) + MMIO + PL** | **`7,13 ms` (140 Hz)** | `17,20 ms` (gargalo `98,8%` PS) | **`7,53 ms` (133 Hz)** | `17,41 ms` (gargalo `97,7%` PS) |
+| Dimensão | `Ridge-Temporal` (Linha A) | `MLD Ridge` (Linha B Split) | **`mld_e2e_ridge` (100% PL, `HP0`)** | `BioMLP + UDA` (Linha A) | **`MLD BioMLP + UDA` (Linha B)** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **LOSO $R^2$ / RMSE (Pers., $N=21$)** | `0,570` / `18,23°` | **`0,623` / `17,18°`** | **`0,623` / `17,18°`** | `0,561` / `18,30°` | **`0,585` / `17,74°`** ($p=0,024$) |
+| **LOSO $R^2$ / $r$ (Zero-Shot)** | `-0,983` / `0,513` *(sem UDA)* | `-0,015` / `0,593` | `-0,015` / `0,593` | **`+0,052`** / `0,630` | `+0,045` / **`0,647`** |
+| **LUTs / BRAM / DSPs (`xc7z020`)** | `2.422` / `7,5` / `3` | **`1.367` / `6,5` / `4`** | `12.460` / `28` / `117` | `1.762` / `22,5` / `6` | **`1.735` / `14,0` / `6`** |
+| **Latência PL / E2E+MMIO (Zybo)** | `216,91` / `432,91 µs` | **`64,30` / `198,99 µs`** | `6.609` / `7.198 µs` *(inclui extração)* | `628,77` / `839,41 µs` | **`262,97` / `405,32 µs`** |
+| **Potência PL / Energia por inf.** | `38 mW` / `8,24 µJ` | **`18 mW` / `1,16 µJ`** | `169 mW` / `1,12 mJ` *(E2E)* | `30 mW` / `18,86 µJ` | **`23 mW` / `6,05 µJ`** |
+| **Erro Max em Silício vs. Golden** | `0,2695°` | **`0,0117°`** | **`0,0°` vs. split** | `0,0332°` | **`0,0293°`** |
+| **Total PS(ARM) + MMIO + PL** | **`7,13 ms` (140 Hz)** | `17,20 ms` (`98,8%` PS) | **`7,198 ms` (138,9 Hz)** | **`7,53 ms` (133 Hz)** | `17,41 ms` (`97,7%` PS) |
 
 ---
 
@@ -150,7 +150,46 @@ A abordagem formal de treinamento do projeto combina **três mecanismos compleme
 
 ---
 
-## 6. Perguntas Difíceis de Banca & Respostas ("Na Ponta da Língua")
+## 6. Narrativa de Co-Design (3 Atos), Fronteira de Pareto e ML Clássico vs. Deep Learning
+
+### 6.1 A Narrativa Completa em 3 Atos
+
+1. **Ato 1 — O Salto no Software (LOSO $N=21$):** Sair de `TD_CLASSIC_384` (eletrodos isolados) para `MLD_BFM_96` (blocos espaciais `2×2` de Molinari & Elias, 2026) reduziu o vetor de entrada em **4×** e elevou ambos os modelos no regime personalizado: **`Ridge-Temporal` saltou de `R² = 0,570` para `0,623 ± 0,079`** (`RMSE = 17,18°`, desvio-padrão `2,3×` menor), e **`BioMLP-Temporal + UDA` venceu em `16/21` sujeitos** (`R² = 0,561 → 0,585`, Wilcoxon $p = 0,024$ em RMSE), melhorando `4` de `5` dedos (com `+0,088` no polegar e `+0,087` no mínimo).
+2. **Ato 2 — O Gargalo no ARM (Lei de Amdahl):** Ao embarcar apenas o regressor na Zybo Z7-20, `mld_ridge_temporal` executou em apenas **`64,3 µs`** na PL (`2,57%` LUTs, `18 mW`). Porém, medir o sistema completo (`PS + MMIO + PL`) revelou que calcular `32` covariâncias `4×4` e autovalores em Python/NumPy no ARM Cortex-A9 custava **`17,00 ms`** (`98,8%` do total `17,20 ms`), estourando a janela *hard real-time* de `10 ms` (`100 Hz`), enquanto a Linha A já fechava em **`7,13–7,53 ms`**.
+3. **Ato 3 — A Virada Full-PL (`mld_e2e_ridge` via `S_AXI_HP0` + Jacobi `4×4`):** Ao mover a própria extração `MLD-BFM` para dentro da FPGA via porta DMA `S_AXI_HP0` + leitura em passe único (`~2,4 KB`) + rotações determinísticas de **Jacobi Cíclico `4×4`**, o tempo ponta a ponta caiu **`2,39×`** — de `17,20 ms` (`58 Hz`) para **`7,198 ms` (`138,9 Hz`)**, cumprindo `< 10 ms` com `2,80 ms` de folga e mantendo **`R² = 0,623`**.
+
+---
+
+### 6.2 Mapa de Decisão (Por que a Linha B não é "sempre" superior?)
+
+Nenhum modelo domina todos os eixos simultaneamente — o projeto entrega uma **Fronteira de Pareto clara** conforme a restrição do dispositivo alvo:
+
+| Cenário / Restrição de Produto | Solução Ótima no Projeto | Métrica Chave |
+| :--- | :--- | :--- |
+| **Máxima acurácia (`R² = 0,623`) + `< 10 ms` na Zybo Z7-20 (`xc7z020`)** | **`mld_e2e_ridge`** (Linha B 100% PL via `S_AXI_HP0`) | `7,198 ms` (`138,9 Hz`), `117 DSPs`, `23,4%` LUTs, `169 mW` PL |
+| **FPGA menor (`xc7z010`, teto `80 DSPs`) ou potência PL mínima (`< 40 mW`) em `100 Hz`** | **Linha A (`TD_CLASSIC_384` + `Ridge`/`BioMLP`)** | `7,13–7,53 ms` (`133–140 Hz`), `3–6 DSPs`, `< 4,6%` LUTs, `30–38 mW` PL |
+| **Zero calibração supervisionada no paciente (`0` rótulos Vicon)** | **`BioMLP-Temporal + UDA` (Linha A ou B)** | `RMSE = 24,5°`, Pearson `r = 0,630–0,647` *(empate técnico em $R^2$)* |
+| **Apenas aceleração da inferência com extração já pronta no PS (em C/NEON)** | **`mld_ridge_temporal`** (Linha B Split) | `64,3 µs` PL (`15.552 inf/s`), `2,57%` LUTs, `1,16 µJ/inf`, `0,0117°` erro |
+
+---
+
+### 6.3 Análise Crítica: Por que `Ridge-Temporal` (`0,623`) superou `BioMLP-Temporal` (`0,585`) no Personalizado?
+
+À primeira vista parece contraintuitivo um modelo linear clássico superar uma rede neural profunda — mas há **três causas mecânicas precisas** que explicam esse resultado e apontam onde aprofundar o estudo de Deep Learning:
+
+1. **Linearização Física Prévia (*Domain Kernel*):** Na Linha A, a `BioMLP` compensava a falta de descritores acoplados aprendendo relações não-lineares entre canais vizinhos (`R²` similar com metade do desvio-padrão do `Ridge`). Na Linha B, $\Sigma$, $\Phi$ e $\Omega$ já embutem transformações não-lineares fortes (norma de Frobenius, derivada temporal e entropia espectral da covariância `4×4`), tornando o mapeamento `MLD-BFM -> ângulos` quase linear dentro de um mesmo sujeito.
+2. **Assimetria de Graus de Liberdade na Personalização:** Com `100%` dos dados de calibração (`rep0 + rep1`, ~112 mil janelas), o `Ridge-Temporal (MLD-BFM)` ajusta **todos os `288 × 5 = 1.440` pesos** diretamente na anatomia do usuário alvo. Já a `BioMLP-Temporal` usa *Frozen-Backbone Head-TL*: ela congela o extrator compacto (`24` neurônios por ramo, treinado nos outros `20` sujeitos) e recalibra apenas **`64 × 5 = 325` pesos finais** — um subespaço 4,4× menor.
+3. **Por que a `BioMLP` ainda é indispensável (e onde aprofundar DL):**
+   * No **Zero-Shot (`0` rótulos)** e com **calibração mínima (*Few-Shot* `10%–25%`)**, a projeção não-linear multi-sujeito da `BioMLP` generaliza melhor que uma matriz linear global;
+   * Além disso, a `BioMLP` testada aqui tinha gargalo propositalmente estreito (`branch_units=24`, sem atalho linear *skip-connection* nem `fine-tuning` leve de `2–3` épocas na calibração).
+   * **Próximas frentes de DL frutíferas sobre Linha A e B:**
+     1. **`ResBioMLP` (Dual-Stream + *Skip-Connection* Linear):** somar um atalho linear direto `x -> y` ao ramo não-linear `BioMLP` garante piso igual ao `Ridge` no personalizado mantendo a vantagem no Zero-Shot/`Few-Shot`;
+     2. **Curva *Few-Shot* (`10%`, `25%`, `50%`, `100%`) na Linha B:** testar se `BioMLP (MLD-BFM 96)` continua batendo o `Ridge (MLD-BFM 96)` com poucos segundos de calibração (~`3,5–8,7 s/tarefa`), como ocorreu na Linha A;
+     3. **TCN Causal 1D leve (`Conv1D` dilatada sobre 10–15 frames de `96` features):** como a Linha B reduziu a entrada em `4×`, agora cabe uma TCN temporal rasa na FPGA sem estourar BRAM.
+
+---
+
+## 7. Perguntas Difíceis de Banca & Respostas ("Na Ponta da Língua")
 
 1. **"O MLD-BFM é um novo modelo neural concorrente da BioMLP?"**
    > **Não.** O MLD-BFM é uma **camada de representação biomédica (extração de atributos)** baseada em campos locais `2×2` ($\Sigma, \Phi, \Omega$). Por ser agnóstico ao regressor, aplicamos exatamente o mesmo MLD-BFM tanto no `Ridge-Temporal` quanto na `BioMLP-Temporal` para isolar o efeito das features vs. o efeito da arquitetura de inferência.
@@ -168,4 +207,4 @@ A abordagem formal de treinamento do projeto combina **três mecanismos compleme
    > O *covariate shift* inter-sujeito vem principalmente de amplitude/impedância cutânea. Como o `PS-Norm` exige apenas a média e o desvio-padrão do próprio sinal de EMG sem nenhum ângulo de referência (*0 rótulos*), basta o paciente movimentar a mão livremente por alguns segundos para alinhar seu domínio estatístico ao modelo — e quando há calibração supervisionada mínima (~8,7 s/tarefa = 25%), o `Head-TL` já recupera 98% do desempenho máximo (`R² = 0,556` vs. `0,567`).
 
 6. **"O que se ganha ao comparar a Linha A (`TD_384`) contra a Linha B (`MLD_BFM_96`) no hardware?"**
-   > Provamos a **Lei de Amdahl aplicada a SoCs biomédicos**: no silício da FPGA, o `MLD_BFM_96` reduz a entrada em **4×**, acelera a inferência na PL em até **3,37×** (`64,3 µs`, `18 mW`, `2,57%` de LUTs) e eleva o `Ridge-Temporal` ao recorde de **`R² = 0,623`** (além de vitória significativa $p=0,024$ na `BioMLP`). Porém, no sistema completo PS+PL, a extração em Python no ARM Cortex-A9 custa `17,0 ms` vs. `6,7 ms` da Linha A — demonstrando exatamente por que a Linha A já bate `100 Hz` (`7,1 ms`) hoje e justificando migrar a extração MLD-BFM para a área livre (`>96%`) da PL.
+   > Provamos **e resolvemos** a **Lei de Amdahl aplicada a SoCs biomédicos**: no modelo separado PS+PL, o `MLD_BFM_96` eleva o `Ridge-Temporal` ao recorde **`R² = 0,623`** (e vitória $p=0,024$ na `BioMLP`) e acelera a inferência na PL para `64,3 µs`, mas a extração em Python no ARM custa `17,0 ms` (`98,8%` do tempo), estourando os `10 ms` (`17,20 ms` totais). Ao mover também a extração MLD-BFM + Jacobi `4×4` para dentro da PL via `S_AXI_HP0` (**`mld_e2e_ridge`**, `117 DSPs`, `23,4%` LUTs), derrubamos a latência ponta a ponta para **`7,198 ms` (`138,9 Hz`)** — entregando simultaneamente **tempo real `< 10 ms`** e a **melhor acurácia LOSO**.
