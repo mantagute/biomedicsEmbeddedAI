@@ -30,8 +30,20 @@ Em um SoC heterogêneo (**PS ARM Cortex-A9 + PL FPGA**), a latência real ponta 
 
 $$T_{\text{total}} = \underbrace{T_{\text{extração}}}_{\text{PS (ARM)}} + \underbrace{T_{\text{MMIO}}}_{\text{Barramento AXI}} + \underbrace{T_{\text{inferência}}}_{\text{PL (FPGA)}}$$
 
-* **Linha A (`TD_CLASSIC_384`):** pré-processamento trivial no PS (médias e diferenças), mas exige vetor de entrada 4× maior na PL e no barramento AXI-Lite/MMIO.
-* **Linha B (`MLD_BFM_96`):** desloca inteligência fisiológica para a extração no PS (32 covariâncias $4\times 4$ e autovalores), entregando à FPGA uma entrada **4× mais enxuta**, com redução proporcional esperada em BRAM da 1ª camada e tráfego MMIO. O experimento no silício mede exatamente em que ponto esse equilíbrio compensa.
+* **Linha A (`TD_CLASSIC_384`):** pré-processamento trivial no PS (`6,69 ms` no ARM Cortex-A9), com vetor de entrada 4× maior na PL (`217–629 µs`) e barramento AXI (`150 µs` de escrita) — fecha **`7,13–7,53 ms`** ponta a ponta (**cumpre `< 10 ms` @ 100 Hz**).
+* **Linha B (`MLD_BFM_96`):** desloca inteligência fisiológica para a extração (`17,00 ms` em Python/NumPy no ARM Cortex-A9, `98%` do tempo total), entregando à FPGA uma entrada **4× mais enxuta** que reduz a PL para **`64,3–263,0 µs`** (`2,4×–3,4×` mais rápida) e economiza até `43,6%` de LUTs e `37,8%` de BRAM. O experimento no silício prova que, com a extração no PS em Python, o total fica em `17,2–17,4 ms`, indicando o co-design de mover a extração MLD-BFM para C/NEON ou para a própria PL (>96% da FPGA livre).
+
+### Resultados Consolidados: Linha A (`TD_384`) vs. Linha B (`MLD_BFM_96`)
+
+| Dimensão | `Ridge-Temporal` (Linha A) | **`MLD Ridge-Temporal` (Linha B)** | `BioMLP-Temporal + UDA` (Linha A) | **`MLD BioMLP + UDA` (Linha B)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **LOSO $R^2$ / RMSE (Pers., $N=21$)** | `0,570` / `18,23°` | **`0,623` / `17,18°`** | `0,561` / `18,30°` | **`0,585` / `17,74°`** ($p=0,024$) |
+| **LOSO $R^2$ / $r$ (Zero-Shot)** | `-0,983` / `0,513` *(sem UDA)* | `-0,015` / `0,593` | **`+0,052`** / `0,630` | `+0,045` / **`0,647`** |
+| **LUTs / BRAM / DSPs (`xc7z020`)** | `2.422` / `7,5` / `3` | **`1.367` / `6,5` / `4`** | `1.762` / `22,5` / `6` | **`1.735` / `14,0` / `6`** |
+| **Latência PL / E2E+MMIO (Zybo)** | `216,91` / `432,91 µs` | **`64,30` / `198,99 µs`** | `628,77` / `839,41 µs` | **`262,97` / `405,32 µs`** |
+| **Potência PL / Energia por inf.** | `38 mW` / `8,24 µJ` | **`18 mW` / `1,16 µJ`** | `30 mW` / `18,86 µJ` | **`23 mW` / `6,05 µJ`** |
+| **Erro Max em Silício vs. Golden** | `0,2695°` | **`0,0117°`** | `0,0332°` | **`0,0293°`** |
+| **Total PS(ARM) + MMIO + PL** | **`7,13 ms` (140 Hz)** | `17,20 ms` (gargalo `98,8%` PS) | **`7,53 ms` (133 Hz)** | `17,41 ms` (gargalo `97,7%` PS) |
 
 ---
 
@@ -156,4 +168,4 @@ A abordagem formal de treinamento do projeto combina **três mecanismos compleme
    > O *covariate shift* inter-sujeito vem principalmente de amplitude/impedância cutânea. Como o `PS-Norm` exige apenas a média e o desvio-padrão do próprio sinal de EMG sem nenhum ângulo de referência (*0 rótulos*), basta o paciente movimentar a mão livremente por alguns segundos para alinhar seu domínio estatístico ao modelo — e quando há calibração supervisionada mínima (~8,7 s/tarefa = 25%), o `Head-TL` já recupera 98% do desempenho máximo (`R² = 0,556` vs. `0,567`).
 
 6. **"O que se ganha ao comparar a Linha A (`TD_384`) contra a Linha B (`MLD_BFM_96`) no hardware?"**
-   > Um trade-off inédito de **co-design PS vs. PL**: o MLD-BFM reduz em **4×** a dimensão da entrada entregue à FPGA (`96` vs. `384`), encolhendo tráfego MMIO e BRAM da 1ª camada, ao custo de calcular 32 matrizes de covariância `4×4` e autovalores ($\Omega$) no PS. Nosso estudo fecha o ciclo medindo em hardware real se essa troca reduz $T_{\text{total}}$ e melhora a acurácia LOSO.
+   > Provamos a **Lei de Amdahl aplicada a SoCs biomédicos**: no silício da FPGA, o `MLD_BFM_96` reduz a entrada em **4×**, acelera a inferência na PL em até **3,37×** (`64,3 µs`, `18 mW`, `2,57%` de LUTs) e eleva o `Ridge-Temporal` ao recorde de **`R² = 0,623`** (além de vitória significativa $p=0,024$ na `BioMLP`). Porém, no sistema completo PS+PL, a extração em Python no ARM Cortex-A9 custa `17,0 ms` vs. `6,7 ms` da Linha A — demonstrando exatamente por que a Linha A já bate `100 Hz` (`7,1 ms`) hoje e justificando migrar a extração MLD-BFM para a área livre (`>96%`) da PL.

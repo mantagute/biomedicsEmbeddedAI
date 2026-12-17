@@ -610,3 +610,80 @@ A revisão do pacote `emg_loso_regression/` apontou cinco desvios em relação �
 | **Escopo 3 — Separação de Conectores, Hardware & Docs** | `connectors/`, `hardware/`, `docs/` | Fatiar `hls_export_connector.py` (folding Keras vs. gerador de headers C++); unificar artefatos de silício sob `hardware/{hls,vivado,pynq}`; atualizar `ARCHITECTURE.md` e `README.md` para Vivado 2024.2 + PYNQ 3.0.1. | `parse_hls_reports` e C-Simulation passando; documentação sincronizada com a árvore real. |
 | **Escopo 4 — Linha B: Extrator MLD-BFM & Benchmark LOSO ($N=21$)** | `domain/signal/`, `tests/`, `results/` | Implementar $\Sigma$, $\Phi$ e $\Omega$ em blocos `2×2` (`192` features) obedecendo `FeatureExtractorPort`; validar invariantes matemáticas em testes unitários e rodar LOSO ($N=21$) para `Ridge-Temporal` e `BioMLP-Temporal (+ UDA)`. | Tabela comparativa justa Linha A (`384`) vs. Linha B (`192`) nos 21 sujeitos (`R²`, `RMSE`, `r`). |
 | **Escopo 5 — Co-Design & Silício da Linha B na Zybo Z7-20** | `hardware/`, `docs/` | Exportar kernels `192` features (`v++ -c --mode hls`), gerar overlays Vivado 2024.2, medir custo real do extrator `MLD-BFM` (ARM vs. PL) e consolidar a tabela mestra Linha A vs. Linha B nos 7 critérios (+ projeção Z7-10 / ZCU104). | Resultados em silício da Linha B medidos na Zybo Z7-20 e registrados no `development_log.md`. |
+
+---
+
+## 6. Resultados Finais da Linha B (`MLD_BFM_96`, Molinari & Elias, 2026) & Comparação Mestra Linha A vs. Linha B
+
+> **Correção de Geometria BFM (Confirmada):** Sobre duas matrizes `8×8` (`EDC` + `FDS`), blocos espaciais `2×2` não-sobrepostos geram `16 + 16 = 32` blocos $\times 3$ descritores ($\Sigma, \Phi, \Omega$) = **`96` features** (`48` por músculo — compressão exata de **4×** frente à Linha A de `384` features). O placeholder inicial `MLD_BFM_192` foi formalmente substituído por `FeatureSet.MLD_BFM_96` em [`enums.py`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/src/emg_loso/domain/enums.py).
+
+---
+
+### 6.1 Benchmark LOSO ($N = 21$ Sujeitos): Linha A (`TD_CLASSIC_384`) vs. Linha B (`MLD_BFM_96`)
+
+Executado em [`results/mld_bfm_temporal_uda/`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/results/mld_bfm_temporal_uda/) com exatamente os mesmos parâmetros causais da Linha A (`lags=(5, 10)`, `OutEMA=0.25`, `PS-Norm + UDA`):
+
+| Modelo | Linha (Features) | Regime | RMSE (°) | NRMSE (%) | MAE (°) | **$R^2$** | **Pearson $r$** | Tempo Treino ($N=21$) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Ridge-Temporal` | Linha A (`384`) | Zero-Shot | `33,07 ± 12,13` | `27,25 ± 9,79` | `25,88 ± 8,43` | `-0,983 ± 1,874` | `0,513 ± 0,185` | — |
+| `Ridge-Temporal + UDA` | **Linha B (`96`)** | Zero-Shot | `26,06 ± 4,06` | `21,07 ± 4,88` | `20,68 ± 3,97` | `-0,015 ± 0,689` | `0,593 ± 0,163` | — |
+| `BioMLP-Temporal + UDA` | Linha A (`384`) | Zero-Shot | `24,54 ± 4,38` | `20,08 ± 5,24` | `19,09 ± 3,94` | **`+0,052 ± 0,765`** | `0,630 ± 0,200` | — |
+| **`BioMLP-Temporal + UDA`** | **Linha B (`96`)** | **Zero-Shot** | **`24,48 ± 4,10`** | **`20,16 ± 4,75`** | **`19,09 ± 3,70`** | `+0,045 ± 0,648` | **`0,647 ± 0,162`** | — |
+| `Ridge-Temporal` | Linha A (`384`) | Personalizado | `18,23 ± 4,93` | `14,26 ± 2,91` | `13,72 ± 2,57` | `0,570 ± 0,187` | `0,810 ± 0,054` | — |
+| **`Ridge-Temporal + UDA`** | **Linha B (`96`)** | **Personalizado** | **`17,18 ± 2,82`** | **`13,49 ± 1,43`** | **`13,11 ± 2,05`** | **`0,623 ± 0,079`** | **`0,822 ± 0,031`** | **`271,2 s`** |
+| `BioMLP-Temporal + UDA` | Linha A (`384`) | Personalizado | `18,30 ± 2,82` | `14,53 ± 1,65` | `13,81 ± 1,99` | `0,561 ± 0,100` | `0,789 ± 0,055` | `5.537,0 s` |
+| **`BioMLP-Temporal + UDA`** | **Linha B (`96`)** | **Personalizado** | **`17,74 ± 2,57`** | **`14,13 ± 1,58`** | **`13,40 ± 1,91`** | **`0,585 ± 0,090`** | **`0,798 ± 0,039`** | **`2.430,3 s`** |
+
+**Análise Estatística Pareada (Wilcoxon, $N=21$) & Análise por Dedo (Personalizado):**
+1. **`BioMLP-Temporal + UDA` (ganho generalizado e significativo):** Linha B venceu em **`16/21` sujeitos** ($\Delta R^2 = +0{,}024$, $p = 0{,}042$; $\Delta\text{RMSE} = -0{,}56°$, $p = 0{,}024$). Zero-Shot obteve empate técnico ($9/21$, $p = 0{,}288$ em $R^2$; $12/21$, $p = 0{,}759$ em RMSE) com 4× menos entradas.
+2. **`Ridge-Temporal` (novo recorde global `R² = 0,623` com `1.445` parâmetros):** Linha B venceu em **`13/21` sujeitos em $R^2$ (`14/21` em RMSE)** ($p = 0{,}089$ / $p = 0{,}055$) e cortou o desvio-padrão inter-sujeito em **2,3×** (`±0,187` $\rightarrow$ `±0,079`) ao eliminar colapsos críticos como o `Sub019` (`R² = -0,166` na Linha A $\rightarrow$ **`+0,644`** na Linha B).
+3. **Por Dedo (A $\rightarrow$ B no Personalizado):**
+   * `thumb_z`: `Ridge` `0,329` $\rightarrow$ **`0,417` (`+0,088`, `-1,08°`)** | `BioMLP` `0,269` $\rightarrow$ **`0,293` (`+0,025`)** *(maior atenuação do Thumb Penalty)*;
+   * `little_z`: `Ridge` `0,596` $\rightarrow$ **`0,683` (`+0,087`, `-1,85°`)** | `BioMLP` `0,623` $\rightarrow$ **`0,656` (`+0,033`)**;
+   * `ring_z`: `Ridge` `0,667` $\rightarrow$ **`0,726` (`+0,060`, `-1,38°`)** | `BioMLP` `0,670` $\rightarrow$ **`0,711` (`+0,041`)**;
+   * `middle_z`: `Ridge` `0,657` $\rightarrow$ **`0,693` (`+0,036`, `-0,99°`)** | `BioMLP` `0,662` $\rightarrow$ **`0,689` (`+0,027`)**;
+   * `index_z` *(empate técnico)*: `Ridge` `0,599` $\rightarrow$ `0,597` (`-0,002`) | `BioMLP` `0,583` $\rightarrow$ `0,578` (`-0,005`).
+
+---
+
+### 6.2 Validação Física em Silício na Zybo Z7-20 (`xc7z020clg400-1`, PL @ 50 MHz, PYNQ 3.0.1)
+
+Kernels C++ refatorados em módulo único [`hls_ops.hpp`](file:///Users/joaogabriel/Documents/workingOn/emg_loso_regression/hls/hls_ops.hpp) (`AP_RND_INF`), exportados com `--prefix mld_` (`Sub001` alvo), sintetizados via `v++ -c --mode hls` + Vivado 2024.2 e medidos fisicamente na **Zybo Z7-20** (20 passos × 10 repetições, `mmio.array`):
+
+| Critério de Hardware (PL @ 50 MHz) | `BioMLP-Temporal` **(Linha A, `384`)** | `mld_biomlp_temporal` **(Linha B, `96`)** | `Ridge-Temporal` **(Linha A, `384`)** | `mld_ridge_temporal` **(Linha B, `96`)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Formato Ponto Fixo (`AP_RND_INF`)** | `ap_fixed<18, 8>` | `ap_fixed<18, 8>` | `ap_fixed<16, 8>` | `ap_fixed<16, 8>` |
+| **Parâmetros (KB em ROM BRAM)** | `~62,5 KB` | **`10.421` (`22,9 KB`)** | `~11,5 KB` | **`1.445` (`2,8 KB`)** |
+| **Slice LUTs (`53.200`)** | `1.762` (`3,31%`) | **`1.735` (`3,26%`)** | `2.422` (`4,55%`) | **`1.367` (`2,57%`, `-43,6%`)** |
+| **Flip-Flops (`106.400`)** | `1.495` (`1,41%`) | **`1.450` (`1,36%`)** | `1.025` (`0,96%`) | **`1.010` (`0,95%`)** |
+| **Block RAM Tiles (`140`)** | `22,5` (`16,07%`) | **`14,0` (`10,00%`, `-37,8%`)** | `7,5` (`5,36%`) | **`6,5` (`4,64%`)** |
+| **DSPs (`220`)** | `6` (`2,73%`) | `6` (`2,73%`) | `3` (`1,36%`) | `4` (`1,82%`) |
+| **WNS (`20 ns`) / $f_{\max}$** | `+9,762 ns` / `97,68 MHz` | `+9,281 ns` / `93,29 MHz` | `+8,464 ns` / `86,69 MHz` | **`+10,581 ns` / `106,17 MHz`** |
+| **Latência MMIO Write / Read** | `150,30` / `60,34 µs` | **`72,33` / `70,02 µs`** | `148,35` / `67,65 µs` | **`62,30` / `72,39 µs`** |
+| **Latência PL Pura** | `628,77 µs` | **`262,97 µs` (`2,39×`)** | `216,91 µs` | **`64,30 µs` (`3,37×`)** |
+| **Latência E2E + MMIO** | `839,41 µs` | **`405,32 µs` (`2,07×`)** | `432,91 µs` | **`198,99 µs` (`2,18×`)** |
+| **Throughput (PL / E2E)** | `1.590` / `1.191 inf/s` | **`3.803` / `2.467 inf/s`** | `4.610` / `2.310 inf/s` | **`15.552` / `5.025 inf/s`** |
+| **Potência Dinâmica PL / Total Chip** | `30 mW` / `1,694 W` | **`23 mW` / `1,687 W`** | `38 mW` / `~1,69 W` | **`18 mW` / `1,681 W`** |
+| **Energia por Inferência (PL)** | `18,86 µJ/inf` | **`6,05 µJ/inf` (`3,1×`)** | `8,24 µJ/inf` | **`1,16 µJ/inf` (`7,1×`)** |
+| **Erro Max / RMSE vs. Golden** | `0,033203°` / `0,014872°` | **`0,029297°` / `0,009746°`** | `0,269531°` / `0,068574°` | **`0,011719°` / `0,005182°`** |
+
+* **Viabilidade em FPGA menor (`Zynq xc7z010` — `17.600 LUTs`, `60 BRAM`, `80 DSPs`):** A Linha B cabe com folga extrema em uma Z7-10: `mld_ridge_temporal` consome apenas **`7,8%` LUTs / `10,8%` BRAM / `5,0%` DSPs**, e `mld_biomlp_temporal` apenas **`9,9%` LUTs / `23,3%` BRAM / `7,5%` DSPs**.
+
+---
+
+### 6.3 Co-Design PS vs. PL Medido no ARM Cortex-A9 @ 667 MHz (`armv7l`, PYNQ 3.0.1) — Lei de Amdahl
+
+Medido em modo *streaming* real (`1` janela `(1, 308, 128)`, `100` repetições após `10` de *warmup*):
+
+| Arquitetura Ponta a Ponta (`Zybo Z7-20`) | $T_{\text{PS}}$ *(ARM Cortex-A9, Python/NumPy)* | $T_{\text{MMIO+PL}}$ *(FPGA @ 50 MHz)* | **$T_{\text{total}}$** | **Cumpre `10 ms` (`100 Hz`)?** | **Fração no PS** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Linha A — `Ridge-Temporal`** | `6,69 ms` (`p95=6,75 ms`) | `0,43 ms` | **`7,13 ms`** | **SIM** (`140 Hz`) | `93,9%` |
+| **Linha A — `BioMLP-Temporal`** | `6,69 ms` (`p95=6,75 ms`) | `0,84 ms` | **`7,53 ms`** | **SIM** (`133 Hz`) | `88,9%` |
+| **Linha B — `MLD Ridge-Temporal`** | `17,00 ms` (`p95=17,08 ms`) | **`0,20 ms`** | **`17,20 ms`** | **NÃO em Python/PS** (`58 Hz`) | **`98,8%`** |
+| **Linha B — `MLD BioMLP-Temporal`** | `17,00 ms` (`p95=17,08 ms`) | **`0,41 ms`** | **`17,41 ms`** | **NÃO em Python/PS** (`57 Hz`) | **`97,7%`** |
+
+*(Observação adicional de engenharia de software: na Linha B, a fusão de passe + BLAS `matmul` + identidade $\operatorname{tr}(\mathbf{C}) = K\Sigma^2$ já reduziu a latência da extração no host Apple Silicon `arm64` de `1.045,3 µs` para **`350,6 µs`** — speedup de `2,98×`; no ARM `armv7l` sem aceleração dedicada em C/PL, os `32` `eigvalsh(4x4)` custam `17,00 ms`.)*
+
+**Conclusão Definitiva de Co-Design:**
+1. Se a extração permanecer em **software no PS (`Python/NumPy`)**, a **Linha A (`TD_CLASSIC_384`)** vence no critério de tempo real estrito (`7,1–7,5 ms < 10 ms`), pois a economia de `0,23–0,43 ms` na PL da Linha B não compensa os `+10,31 ms` de covariância/autovalores no ARM.
+2. Por outro lado, como a **Linha B (`MLD_BFM_96`)** entrega a **melhor acurácia LOSO (`R² = 0,623`)**, menor variância inter-sujeito, inferência na PL de apenas **`64,3 µs` (`18 mW`)** e deixa **`>96%` da FPGA livre** (`2,57%` de LUTs), ela estabelece o próximo passo natural óbvio: **migrar a extração `MLD-BFM` (`32 × 4×4` covariâncias) para C/NEON no ARM ou IP dedicado na própria PL**, unindo `R² = 0,623` com `< 1 ms` ponta a ponta.

@@ -7,7 +7,7 @@
 #   vivado -mode batch -source scripts/build_vivado_overlay.tcl
 #
 # Variáveis de ambiente opcionais:
-#   MODEL=all       (all | mld | biomlp_temporal | ridge_temporal | mld_biomlp_temporal | mld_ridge_temporal; padrão: all)
+#   MODEL=all       (all | mld | biomlp_temporal | ridge_temporal | mld_biomlp_temporal | mld_ridge_temporal | mld_e2e_ridge; padrão: all)
 #   CLK_MHZ=50      (frequência do FCLK_CLK0 em MHz; padrão: 50)
 #   JOBS=4          (threads de síntese/implementação; padrão: 4)
 
@@ -47,10 +47,11 @@ set clk_mhz   [get_env_default "CLK_MHZ" "50"]
 set jobs      [get_env_default "JOBS"    "4"]
 
 set all_models {
-    {biomlp_temporal     bio  biomlp_temporal_infer}
-    {ridge_temporal      rdg  ridge_temporal_infer}
-    {mld_biomlp_temporal mbio mld_biomlp_temporal_infer}
-    {mld_ridge_temporal  mrdg mld_ridge_temporal_infer}
+    {biomlp_temporal     bio  biomlp_temporal_infer     0}
+    {ridge_temporal      rdg  ridge_temporal_infer      0}
+    {mld_biomlp_temporal mbio mld_biomlp_temporal_infer 0}
+    {mld_ridge_temporal  mrdg mld_ridge_temporal_infer  0}
+    {mld_e2e_ridge       me2e mld_e2e_ridge_infer       1}
 }
 
 set models {}
@@ -62,12 +63,12 @@ foreach m $all_models {
 }
 
 if {[llength $models] == 0} {
-    puts "ERROR: MODEL='$model_sel' invalido. Use 'all', 'mld', 'biomlp_temporal', 'ridge_temporal', 'mld_biomlp_temporal' ou 'mld_ridge_temporal'."
+    puts "ERROR: MODEL='$model_sel' invalido. Use 'all', 'mld', 'biomlp_temporal', 'ridge_temporal', 'mld_biomlp_temporal', 'mld_ridge_temporal' ou 'mld_e2e_ridge'."
     exit 1
 }
 
 foreach spec $models {
-    lassign $spec m_name short_name top_fn
+    lassign $spec m_name short_name top_fn use_hp0
     set ip_repo [file join $hls_dir "hls_build" $m_name "hls" "impl" "ip"]
     set comp_xml [file join $ip_repo "component.xml"]
 
@@ -95,19 +96,23 @@ foreach spec $models {
 
     # PS7 para Zybo Z7-20 (cristal 33.333333 MHz; DDR/MIO ja inicializados pelo FSBL/PYNQ)
     set ps7 [create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7:5.5 ps7]
-    set_property -dict [list \
+    set ps7_cfg [list \
         CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ {33.333333} \
         CONFIG.PCW_USE_M_AXI_GP0 {1} \
         CONFIG.PCW_EN_CLK0_PORT {1} \
         CONFIG.PCW_EN_RST0_PORT {1} \
         CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ $clk_mhz \
-    ] $ps7
+    ]
+    if {$use_hp0 == 1} {
+        lappend ps7_cfg CONFIG.PCW_USE_S_AXI_HP0 {1}
+    }
+    set_property -dict $ps7_cfg $ps7
 
     # IP HLS empacotado
     set ip_cell_name "${top_fn}_0"
     set hls_ip [create_bd_cell -type ip -vlnv "xilinx.com:hls:${top_fn}:1.0" $ip_cell_name]
 
-    # Conexao automatica AXI4-Lite + Interconnect + ProcSysReset + Address Map
+    # Conexao automatica AXI4-Lite (CTRL) + Interconnect + ProcSysReset + Address Map
     apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config [list \
         Clk_master {Auto} \
         Clk_slave {Auto} \
@@ -118,6 +123,23 @@ foreach spec $models {
         intc_ip {New AXI Interconnect} \
         master_apm {0} \
     ] [get_bd_intf_pins "${ip_cell_name}/s_axi_CTRL"]
+
+    # Conexao AXI4 High-Performance Master (m_axi GMEM -> S_AXI_HP0 DDR) para kernels E2E
+    if {$use_hp0 == 1} {
+        apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config [list \
+            Clk_master {Auto} \
+            Clk_slave {Auto} \
+            Clk_xbar {Auto} \
+            Master "/${ip_cell_name}/m_axi_GMEM" \
+            Slave {/ps7/S_AXI_HP0} \
+            ddr_seg {Auto} \
+            intc_ip {New AXI Interconnect} \
+            master_apm {0} \
+        ] [get_bd_intf_pins "/ps7/S_AXI_HP0"]
+        if {[llength [get_bd_nets -quiet -of_objects [get_bd_pins ps7/S_AXI_HP0_ACLK]]] == 0} {
+            connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins ps7/S_AXI_HP0_ACLK]
+        }
+    }
 
     # Garante que ps7/M_AXI_GP0_ACLK esteja conectado a ps7/FCLK_CLK0
     if {[llength [get_bd_nets -quiet -of_objects [get_bd_pins ps7/M_AXI_GP0_ACLK]]] == 0} {
