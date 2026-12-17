@@ -99,7 +99,46 @@ No cenário clínico real, o usuário novo nunca viu o modelo. Diferenças de es
 
 ---
 
-## 5. Perguntas Difíceis de Banca & Respostas ("Na Ponta da Língua")
+## 5. Protocolo de Treinamento e Adaptação (*Cross-Subject LOSO + PS-Norm UDA + Frozen-Backbone Head-TL*)
+
+A abordagem formal de treinamento do projeto combina **três mecanismos complementares**, desenhados para evitar vazamento de dados (*data leakage*) e tornar o modelo prático em clínica e embarcado em FPGA:
+
+> **Nome formal:** *Cross-Subject Multi-Source Pre-Training* sob validação **LOSO ($N=21$)** + **UDA não-supervisionada (`PS-Norm`)** + **Transfer Learning por Adaptação de Cabeça Linear (`Frozen-Backbone Head-TL`)**.
+
+### Fluxo em 4 Estágios (do Pedagógico ao Técnico)
+
+1. **A Regra de Validação — LOSO ($N=21$ folds):**
+   * *Intuição:* Funciona como uma **"prova surpresa em um paciente inédito"**. Em cada fold, `20` sujeitos formam o conjunto de treino (*source*) e o `21º` sujeito fica estritamente isolado (*target*).
+   * *Barreira anti-leakage:* `FoldPartition` bloqueia a presença do sujeito alvo no treino, e dentro do sujeito alvo a repetição `rep2` fica trancada exclusivamente para avaliação final (nunca usada em normalização nem calibração).
+
+2. **Estágio 1 — Pré-Treino Multi-Sujeito (*Multi-Subject Supervised Pre-Training*):**
+   * *Intuição:* Ensinar ao modelo a "gramática universal" da ativação muscular `EDC`/`FDS` cruzando `20` anatomias diferentes. Antes de concatenar os dados, aplicamos **`PS-Norm`** individual (Z-score por sujeito de origem) para remover diferenças de espessura de pele e impedância.
+   * **Na `BioMLP-Temporal`:** Aprendizado supervisionado via ***Backpropagation*** com otimizador **`Adam`**, função de perda **`MSE`**, *mini-batches* de `1.024` janelas montadas sob demanda (`TemporalBioMlpSequence`), **Dropout (`0,2`)**, **Batch Normalization** e **Early Stopping** (10% de validação interna).
+   * **No `Ridge-Temporal`:** Solução **analítica fechada** por blocos (`fit_ridge_temporal_chunked`) das Equações Normais Regularizadas $L_2$: $\mathbf{W}^* = (\mathbf{X}^\top\mathbf{X} + \alpha\mathbf{I})^{-1}\mathbf{X}^\top\mathbf{Y}$.
+
+3. **Estágio 2 — Avaliação Zero-Shot com UDA (`PS-Norm`, 0 rótulos):**
+   * *Intuição:* Testar o paciente novo **sem nenhuma câmera Vicon/luva de calibração**.
+   * *Mecanismo:* Estimamos $(\mu_{\text{alvo}}, \sigma_{\text{alvo}})$ usando **apenas o sinal de EMG não-rotulado** de `rep0 + rep1` do sujeito alvo, alinhamos sua amplitude ao espaço canônico do modelo e avaliamos diretamente em `rep2` com filtro causal **`OutEMA`** ($\alpha = 0{,}25$).
+
+4. **Estágio 3 — Personalização Supervisionada (*Transfer Learning — Frozen-Backbone Head-TL*):**
+   * *Intuição:* Afinar apenas o "tradutor final" para a mão daquele paciente, preservando integralmente o conhecimento anatômico aprendido nos `20` sujeitos.
+   * *Mecanismo na `BioMLP-Temporal`:*
+     1. Congela 100% do *backbone* $f_\theta$ (`EDC`, `FDS` e camada de fusão — `backbone.trainable = False`);
+     2. Extrai o espaço latente de `64` dimensões sobre os dados rotulados de calibração (`rep0 + rep1`);
+     3. Recalibra **apenas a cabeça linear `Dense(5)`** (`64 × 5 + 5 = 325` pesos) via **Ridge em forma fechada** (`adapt_head`, em milissegundos, sem *backpropagation* e sem *catastrophic forgetting*);
+     4. Avalia no mesmo teste intocado (`rep2`) com `OutEMA`. *(No `Ridge-Temporal`, ajusta-se a regressão Ridge linear diretamente em `rep0 + rep1`.)*
+
+| Estágio | Objetivo | Dados do Sujeito Alvo Usados | Otimização / Solver | Onde Roda no Sistema |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pré-Treino Multi-Sujeito** | Aprender representação universal | **Nenhum** (`0` amostras do alvo) | `Adam + MSE` (`BioMLP`) / `L2` fechado (`Ridge`) | Offline (Workstation/Servidor) |
+| **Zero-Shot + UDA (`PS-Norm`)** | Alinhar amplitude sem rótulos | Apenas EMG de `rep0+rep1` (`0` ângulos) | Z-score $(\mu_{\text{alvo}}, \sigma_{\text{alvo}})$ | PS (ARM) pré-MMIO + Inferência PL |
+| **Personalização (`Head-TL`)** | Ajuste fino específico do paciente | EMG + Ângulos de `rep0+rep1` | **Ridge fechado** só nos `325` pesos finais | PS (ARM) em ms (backbone congelado) |
+
+> **Resumo de defesa (15 segundos):** *"Treinamos sob **LOSO ($N=21$)** em três estágios: **pré-treino supervisionado multi-sujeito** com **UDA não-supervisionada (`PS-Norm`)** para alinhar impedância/pele; avaliação **Zero-Shot** sem rótulos cinemáticos; e **Transfer Learning com backbone congelado (`Head-TL`)**, recalibrando só a camada linear final via Ridge em forma fechada com poucos segundos de calibração."*
+
+---
+
+## 6. Perguntas Difíceis de Banca & Respostas ("Na Ponta da Língua")
 
 1. **"O MLD-BFM é um novo modelo neural concorrente da BioMLP?"**
    > **Não.** O MLD-BFM é uma **camada de representação biomédica (extração de atributos)** baseada em campos locais `2×2` ($\Sigma, \Phi, \Omega$). Por ser agnóstico ao regressor, aplicamos exatamente o mesmo MLD-BFM tanto no `Ridge-Temporal` quanto na `BioMLP-Temporal` para isolar o efeito das features vs. o efeito da arquitetura de inferência.

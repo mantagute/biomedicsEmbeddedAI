@@ -1,0 +1,85 @@
+model,fold_index,target_subject,regime,mean_rmse_deg,mean_mae_deg,mean_nrmse_pct,mean_r2,mean_pearson_r
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,26.1407,21.8796,18.2412,0.318508,0.728243
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,19.9425,15.4402,13.7953,0.612996,0.839639
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,25.0353,20.8149,18.8127,0.285748,0.728449
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,17.5665,13.5442,13.2711,0.646923,0.843912
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,22.0360,17.5402,20.4889,0.192454,0.603703
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,14.2743,11.0806,13.5148,0.670103,0.841439
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,25.3666,19.6885,21.0467,0.243996,0.585406
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,18.8387,13.8620,15.5821,0.582509,0.804494
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,39.6162,34.6230,40.1120,-2.759006,-0.057113
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,11.9682,9.0780,11.1545,0.745957,0.865638
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,30.1685,24.0905,20.4492,0.208472,0.509459
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,22.7831,17.1079,15.4793,0.548798,0.754924
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,20.6874,17.0403,21.1008,0.013285,0.654672
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,13.4052,10.6293,13.3084,0.618463,0.832024
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,21.9156,16.7212,21.3628,0.156760,0.712025
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,12.0743,9.2115,11.7456,0.747061,0.865581
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,24.5712,18.7295,19.0735,0.165285,0.591967
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,14.7040,11.2050,11.2640,0.700757,0.850528
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,22.3847,17.0552,16.8528,0.395880,0.672412
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,15.2876,11.6560,11.9833,0.711277,0.863999
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,25.3709,19.8727,18.6405,0.259036,0.615572
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,17.0290,13.1772,12.4509,0.671520,0.833045
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,23.8873,17.6577,18.1512,0.318786,0.607357
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,16.6628,12.9564,12.8074,0.663902,0.828442
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,28.3154,23.2750,23.1956,-0.532326,0.640108
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,17.8401,13.4465,13.4477,0.609333,0.794214
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,26.0138,22.2712,26.3719,-0.810368,0.698876
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,17.8596,13.4587,16.0294,0.455598,0.795526
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,24.1086,19.3368,17.4853,0.164733,0.536888
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,16.8143,13.5537,13.0142,0.462516,0.839955
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,27.6481,21.2367,19.9255,0.130322,0.621631
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,20.3272,15.8552,14.3555,0.575240,0.768991
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,28.4871,23.0997,22.1277,0.138199,0.589773
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,19.5904,14.8712,14.6604,0.623787,0.803860
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,22.9685,17.2288,17.4296,0.222900,0.679474
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,17.4858,13.7375,13.7089,0.542433,0.806226
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,30.3036,23.3115,21.7394,0.165940,0.479385
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,19.7538,14.0965,14.2104,0.644332,0.824580
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,26.2312,18.4376,20.1232,0.296324,0.621651
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,19.9629,14.5806,15.4317,0.587600,0.785864
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,25.9111,20.3853,19.7673,0.117851,0.626900
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,16.5629,12.8227,12.1628,0.667333,0.815319
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,22.5019,18.6366,15.8818,0.472685,0.820119
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,15.7627,11.8586,11.0916,0.748487,0.880741
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,21.6833,17.6876,17.1176,0.358609,0.811003
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,16.1671,12.4513,12.4263,0.683778,0.868230
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,22.5184,18.0026,21.7457,0.115461,0.638727
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,15.6177,11.8197,14.9804,0.598238,0.808273
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,23.7182,18.3709,19.5420,0.353364,0.660205
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,20.8534,15.4301,17.1665,0.502352,0.750242
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,37.0485,31.8479,37.8824,-2.463498,0.018802
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,15.5860,11.8135,14.5469,0.569168,0.759869
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,28.4595,22.0274,19.6173,0.266090,0.566620
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,24.4145,18.3527,16.9080,0.454210,0.711759
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,21.3404,17.4031,22.4860,-0.185806,0.634967
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,15.0662,12.0060,15.0478,0.510939,0.794593
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,17.1867,13.2789,17.9966,0.344304,0.796924
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,12.6257,9.5102,12.3499,0.717863,0.849209
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,20.9591,15.6732,16.2461,0.395262,0.715035
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,15.4215,11.2969,11.8540,0.671601,0.822166
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,19.9986,14.4721,15.2462,0.511259,0.722659
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,16.4976,12.4502,13.1066,0.649439,0.834370
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,22.9287,18.0872,16.7832,0.402383,0.686851
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,17.8405,13.8135,13.0276,0.641517,0.801829
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,23.2932,16.2559,17.8515,0.342196,0.658586
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,18.5542,14.3196,14.4457,0.572181,0.794318
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,27.5877,22.3920,22.5741,-0.442261,0.634731
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,18.7078,14.0703,14.1975,0.562783,0.768866
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,22.8410,18.8382,24.3223,-0.707310,0.780784
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,16.6458,11.8362,15.4621,0.469831,0.820105
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,22.8604,17.9897,16.8625,0.218529,0.580079
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,18.4113,14.6333,14.1750,0.376028,0.776852
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,26.7468,20.6207,19.9082,0.041763,0.625455
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,19.3586,14.7265,13.7198,0.610394,0.794146
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,26.8132,20.9665,20.5197,0.264458,0.609660
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,19.6281,15.5386,14.9170,0.607733,0.783172
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,25.5935,20.2548,19.7057,0.027999,0.687005
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,17.2490,13.2150,13.2082,0.570756,0.776518
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,26.1745,19.7269,19.8297,0.290008,0.622666
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,19.4291,14.3236,14.4994,0.629165,0.794166
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,28.4557,19.6820,22.2129,0.147210,0.606591
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,20.7770,14.5394,16.2206,0.544033,0.766338
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,25.2586,18.7106,18.9772,0.195785,0.714692
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,17.8152,13.4036,13.3222,0.603586,0.800574

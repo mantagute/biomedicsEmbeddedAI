@@ -46,6 +46,24 @@ MODEL_SPECS: Dict[str, Dict[str, int | str]] = {
         "n_flat": 384,
         "n_dofs": 5,
     },
+    "mld_biomlp_temporal": {
+        "top_fn": "mld_biomlp_temporal_infer",
+        "in_width": 24,
+        "in_frac": 12,
+        "out_width": 18,
+        "out_frac": 10,  # ap_fixed<18, 8>
+        "n_flat": 96,
+        "n_dofs": 5,
+    },
+    "mld_ridge_temporal": {
+        "top_fn": "mld_ridge_temporal_infer",
+        "in_width": 24,
+        "in_frac": 12,
+        "out_width": 16,
+        "out_frac": 8,  # ap_fixed<16, 8>
+        "n_flat": 96,
+        "n_dofs": 5,
+    },
 }
 
 

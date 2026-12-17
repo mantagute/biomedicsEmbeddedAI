@@ -1,5 +1,14 @@
+/**
+ * @file ridge_temporal.cpp
+ * @brief Kernel Top-Level Vitis HLS da Linha A (`TD_CLASSIC_384`) — Ridge-Temporal Linear.
+ *
+ * Arquitetura em silício (`ap_fixed<16, 8>`, Zybo Z7-20):
+ *   x_raw[384] -> Z-score & RingBuffer(BRAM) -> MAC Linear (1152->5) + OutEMA (>>2)
+ */
+
 #include "ridge_temporal.hpp"
 #include "ridge_weights.h"
+#include "hls_ops.hpp"
 
 void ridge_temporal_infer(
     const hls_raw_t x_raw[RIDGE_N_FLAT],
@@ -19,45 +28,16 @@ void ridge_temporal_infer(
         write_ptr = 0;
     }
 
-    // 0. Padronização Z-score da amostra atual e inserção no ring buffer
-    for (int i = 0; i < RIDGE_N_FLAT; ++i) {
-#pragma HLS PIPELINE II=1
-        hls_acc_t diff = hls_acc_t(x_raw[i]) - hls_acc_t(STD_MEAN[i]);
-        hls_ridge_t normed = hls_ridge_t(diff * hls_acc_t(STD_INV_SCALE[i]));
-        if (reset_state) {
-            for (int s = 0; s < RIDGE_RING_LEN; ++s) {
-                ring_buf[s][i] = normed;
-            }
-        } else {
-            ring_buf[write_ptr][i] = normed;
-        }
-    }
+    hls_ops::standardize_and_push_ring<RIDGE_N_FLAT, RIDGE_RING_LEN, hls_ridge_t>(
+        x_raw, STD_MEAN, STD_INV_SCALE, reset_state, write_ptr, ring_buf
+    );
 
-    const int idx0 = write_ptr;
-    const int idx5 = (write_ptr + RIDGE_RING_LEN - 5) % RIDGE_RING_LEN;
-    const int idx10 = (write_ptr + RIDGE_RING_LEN - 10) % RIDGE_RING_LEN;
-    const int lag_slots[RIDGE_N_LAGS] = {idx0, idx5, idx10};
+    int lag_slots[RIDGE_N_LAGS];
+    hls_ops::compute_lag_slots<RIDGE_RING_LEN>(write_ptr, lag_slots);
 
-    // 1. Camada linear única (1152 -> 5) + 2. OutEMA (alpha = 0.25 = >> 2)
-    for (int d = 0; d < RIDGE_N_DOFS; ++d) {
-        hls_acc_t acc = hls_acc_t(RIDGE_HEAD_B[d]);
-        for (int k = 0; k < RIDGE_N_LAGS; ++k) {
-            const int slot = lag_slots[k];
-            const int w_base = k * RIDGE_N_FLAT;
-            for (int i = 0; i < RIDGE_N_FLAT; ++i) {
-#pragma HLS PIPELINE II=1
-                acc += hls_acc_t(ring_buf[slot][i]) * hls_acc_t(RIDGE_HEAD_W[w_base + i][d]);
-            }
-        }
-        hls_ridge_t y_raw = hls_ridge_t(acc);
-        if (reset_state) {
-            ema_state[d] = y_raw;
-        } else {
-            hls_ridge_t delta = y_raw - ema_state[d];
-            ema_state[d] = ema_state[d] + (delta >> 2);
-        }
-        y_angles[d] = ema_state[d];
-    }
+    hls_ops::ridge_lagged_ema_layer<RIDGE_N_FLAT, RIDGE_N_LAGS, RIDGE_RING_LEN, RIDGE_N_DOFS, hls_ridge_t>(
+        ring_buf, lag_slots, RIDGE_HEAD_W, RIDGE_HEAD_B, reset_state, ema_state, y_angles
+    );
 
     write_ptr = (write_ptr + 1) % RIDGE_RING_LEN;
 }

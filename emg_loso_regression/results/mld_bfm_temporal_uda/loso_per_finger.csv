@@ -1,0 +1,421 @@
+model,fold_index,target_subject,regime,dof,rmse_deg,mae_deg,nrmse_pct,r2,pearson_r
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,thumb_z,20.8202,17.3149,22.2062,0.058228,0.732287
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,index_z,30.5866,25.2916,18.9704,0.359012,0.660234
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,middle_z,24.9805,20.2075,16.7597,0.463795,0.724063
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,ring_z,24.7906,20.3875,15.6214,0.497741,0.789842
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,little_z,29.5254,26.1963,17.6484,0.213763,0.734790
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,thumb_z,13.4737,10.6152,14.3707,0.605587,0.858859
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,index_z,23.7448,19.1223,14.7269,0.613702,0.788762
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,middle_z,26.1690,19.9287,17.5571,0.411560,0.816326
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,ring_z,18.7858,14.7471,11.8376,0.711589,0.878395
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,little_z,17.5395,12.7879,10.4840,0.722544,0.855855
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,thumb_z,22.2442,18.7314,26.5621,-0.146804,0.765808
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,index_z,28.0696,22.0298,20.3086,0.275643,0.664033
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,middle_z,22.8551,18.9718,15.0319,0.535441,0.764861
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,ring_z,23.3862,19.9043,14.9934,0.492949,0.766977
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,little_z,28.6216,24.4371,17.1675,0.271513,0.680564
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,thumb_z,15.7719,12.6507,18.8335,0.423465,0.842717
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,index_z,20.9522,15.7688,15.1591,0.596409,0.793624
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,middle_z,17.6352,13.6993,11.5987,0.723411,0.853213
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,ring_z,16.6272,13.0195,10.6601,0.743686,0.863429
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,little_z,16.8458,12.5826,10.1042,0.747643,0.866579
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,thumb_z,16.4606,13.3377,22.1604,0.502067,0.715043
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,index_z,29.1949,23.2334,20.8115,0.215343,0.513613
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,middle_z,24.5005,19.7860,19.4334,0.176846,0.537302
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,ring_z,19.5484,15.5238,18.9660,0.110072,0.642273
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,little_z,20.4755,15.8202,21.0734,-0.042058,0.610285
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,thumb_z,14.1559,10.6896,19.0577,0.631740,0.839752
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,index_z,19.7765,15.3930,14.0976,0.639950,0.807803
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,middle_z,14.6919,11.5479,11.6534,0.704002,0.854501
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,ring_z,10.9465,8.5113,10.6203,0.720951,0.868011
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,little_z,11.8007,9.2612,12.1452,0.653872,0.837129
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,thumb_z,20.9537,16.6581,29.9801,-0.170052,0.493802
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,index_z,33.2407,25.8043,18.7853,0.484003,0.697790
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,middle_z,24.2136,19.1403,16.6909,0.521879,0.726289
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,ring_z,23.9387,18.6403,20.6961,0.167817,0.511923
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,little_z,24.4861,18.1996,19.0810,0.216334,0.497224
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,thumb_z,14.9910,12.0109,21.4489,0.401108,0.789092
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,index_z,23.3312,16.9327,13.1852,0.745797,0.868979
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,middle_z,18.8388,14.5094,12.9860,0.710581,0.862280
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,ring_z,16.7939,12.3128,14.5191,0.590440,0.799429
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,little_z,20.2389,13.5442,15.7713,0.464618,0.702690
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,thumb_z,43.6343,40.4263,73.4310,-9.499589,0.131969
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,index_z,42.2421,34.6030,36.2582,-1.324266,-0.257665
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,middle_z,37.5195,32.7192,31.8137,-0.924613,-0.014185
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,ring_z,35.4569,30.8633,29.5838,-0.814044,-0.026579
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,little_z,39.2281,34.5031,29.4733,-1.232520,-0.119106
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,thumb_z,7.6195,5.9946,12.8227,0.679837,0.827224
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,index_z,14.0979,10.9452,12.1009,0.741115,0.861823
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,middle_z,12.8845,9.5948,10.9251,0.773031,0.879494
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,ring_z,11.5738,8.6952,9.6567,0.806715,0.899153
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,little_z,13.6652,10.1601,10.2671,0.729083,0.860498
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,thumb_z,19.1683,15.3591,24.8364,0.011322,0.483663
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,index_z,34.3348,28.1714,20.3071,0.238018,0.493717
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,middle_z,28.5698,24.0153,17.5436,0.417434,0.682974
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,ring_z,33.8192,27.6825,19.9096,0.241314,0.515165
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,little_z,34.9504,25.2242,19.6493,0.134270,0.371776
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,thumb_z,14.5425,11.5328,18.8428,0.430925,0.672336
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,index_z,27.9526,21.3553,16.5323,0.494970,0.711469
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,middle_z,23.7945,17.9634,14.6112,0.595906,0.795044
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,ring_z,23.9310,18.1938,14.0884,0.620110,0.811513
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,little_z,23.6951,16.4942,13.3215,0.602081,0.784258
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,thumb_z,17.7794,14.8195,36.3071,-1.286223,0.657141
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,index_z,21.7374,17.5306,18.1589,0.324838,0.635790
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,middle_z,26.3310,21.7169,19.9029,0.242152,0.568942
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,ring_z,19.3323,16.3693,16.3266,0.385648,0.754296
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,little_z,18.2572,14.7649,14.8083,0.400011,0.657192
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,thumb_z,9.9107,7.8466,20.2385,0.289621,0.763231
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,index_z,15.3777,12.1429,12.8462,0.662110,0.827069
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,middle_z,15.1765,12.2101,11.4715,0.748239,0.871638
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,ring_z,13.2234,10.4721,11.1675,0.712567,0.863873
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,little_z,13.3379,10.4749,10.8183,0.679776,0.834311
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,thumb_z,14.3724,11.0041,28.8078,-0.312728,0.602158
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,index_z,28.5916,21.2490,24.7298,-0.011402,0.651519
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,middle_z,25.3128,19.0241,22.3447,0.080346,0.804688
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,ring_z,19.1114,14.6652,14.6492,0.570382,0.792005
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,little_z,22.1899,17.6634,16.2823,0.457202,0.709757
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,thumb_z,7.9867,6.1667,16.0085,0.594627,0.772694
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,index_z,15.4465,12.0822,13.3601,0.704809,0.845962
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,middle_z,12.3981,9.6908,10.9444,0.779374,0.886057
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,ring_z,12.4691,9.7589,9.5578,0.817119,0.905660
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,little_z,12.0710,8.3588,8.8573,0.839376,0.917532
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,thumb_z,26.2740,23.0482,25.7017,0.030775,0.767297
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,index_z,25.6769,17.9286,19.1857,0.227259,0.500225
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,middle_z,20.9052,16.8530,15.1612,0.377498,0.628322
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,ring_z,22.5463,16.1966,16.3218,0.201439,0.513317
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,little_z,27.4533,19.6209,18.9970,-0.010545,0.550675
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,thumb_z,12.2616,9.2678,11.9945,0.788910,0.896242
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,index_z,17.9154,13.0846,13.3863,0.623817,0.791902
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,middle_z,16.4859,13.1094,11.9562,0.612866,0.800228
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,ring_z,12.4746,9.3476,9.0306,0.755539,0.884196
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,little_z,14.3823,11.2154,9.9522,0.722655,0.880073
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,thumb_z,14.4005,11.1553,19.6811,0.497592,0.717298
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,index_z,25.3406,19.9114,16.7973,0.417595,0.676417
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,middle_z,21.3131,17.2086,14.5479,0.599595,0.779778
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,ring_z,24.7641,18.1717,15.9962,0.395206,0.669136
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,little_z,26.1050,18.8290,17.2413,0.069414,0.519432
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,thumb_z,13.0978,10.3506,17.9007,0.584380,0.868704
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,index_z,19.3080,15.1261,12.7985,0.661882,0.818425
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,middle_z,15.5147,11.8452,10.5900,0.787825,0.888377
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,ring_z,14.2994,10.7632,9.2366,0.798349,0.893628
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,little_z,14.2181,10.1949,9.3905,0.723949,0.850863
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,thumb_z,29.0208,23.9921,28.6951,-0.269888,0.504583
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,index_z,26.3517,19.7820,16.2611,0.445213,0.675217
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,middle_z,23.4685,17.4915,15.6144,0.372763,0.667704
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,ring_z,23.3161,18.5512,15.5751,0.305248,0.565220
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,little_z,24.6974,19.5466,17.0567,0.441844,0.665136
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,thumb_z,19.1197,15.0246,18.9051,0.448799,0.730128
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,index_z,21.4142,15.7572,13.2142,0.633637,0.813098
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,middle_z,14.8057,11.7266,9.8507,0.750358,0.870252
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,ring_z,13.2567,10.2344,8.8554,0.775412,0.882426
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,little_z,16.5489,13.1431,11.4292,0.749392,0.869321
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,thumb_z,18.4395,15.5828,21.5291,0.345416,0.592880
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,index_z,33.1744,23.6059,20.6348,0.107786,0.519750
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,middle_z,25.9659,19.1701,18.5007,0.265790,0.569182
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,ring_z,20.9026,15.3304,15.1914,0.414414,0.664466
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,little_z,20.9543,14.5994,14.9000,0.460525,0.690506
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,thumb_z,14.3264,11.3855,16.7269,0.604866,0.805373
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,index_z,22.3709,17.1662,13.9150,0.594276,0.773712
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,middle_z,16.0692,12.5173,11.4493,0.718807,0.851109
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,ring_z,14.2869,11.0869,10.3833,0.726431,0.866661
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,little_z,16.2607,12.6260,11.5625,0.675132,0.845355
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,thumb_z,48.6189,45.2385,51.5449,-4.391207,0.527019
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,index_z,29.5546,23.0956,19.9144,0.227274,0.483107
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,middle_z,21.9690,17.2918,15.7678,0.530887,0.732464
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,ring_z,21.8452,16.4424,15.7354,0.478133,0.742640
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,little_z,19.5894,14.3065,13.0156,0.493284,0.715309
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,thumb_z,14.7741,11.7799,15.6632,0.502175,0.745801
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,index_z,24.2008,18.4592,16.3069,0.481875,0.703064
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,middle_z,18.4294,13.7544,13.2274,0.669874,0.835173
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,ring_z,16.3727,12.0729,11.7935,0.706850,0.854244
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,little_z,15.4233,11.1660,10.2476,0.685890,0.832786
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,thumb_z,39.8933,38.0731,69.7083,-5.838920,0.624626
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,index_z,26.5432,20.2382,18.1477,0.404233,0.660437
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,middle_z,24.1442,19.8706,16.4349,0.440083,0.706790
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,ring_z,21.2118,18.2408,14.6800,0.419693,0.735865
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,little_z,18.2765,14.9335,12.8888,0.523069,0.766663
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,thumb_z,17.5901,14.5394,30.7365,-0.329615,0.714742
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,index_z,22.5976,16.7394,15.4500,0.568189,0.773246
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,middle_z,19.3179,14.6523,13.1496,0.641559,0.805372
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,ring_z,15.1533,11.3455,10.4871,0.703848,0.843919
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,little_z,14.6393,10.0168,10.3238,0.694008,0.840353
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,thumb_z,20.1420,16.0415,19.6452,0.118599,0.443542
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,index_z,29.1571,24.1778,20.5527,0.071197,0.413638
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,middle_z,23.0975,17.9677,15.2540,0.286895,0.579028
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,ring_z,23.1221,18.0066,15.3807,0.246388,0.673439
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,little_z,25.0245,20.4901,16.5937,0.100584,0.574794
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,thumb_z,27.4077,24.2193,26.7316,-0.631974,0.736550
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,index_z,18.6508,14.0006,13.1469,0.619960,0.809629
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,middle_z,13.8796,10.5985,9.1664,0.742499,0.863672
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,ring_z,11.0581,8.5802,7.3558,0.827634,0.911279
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,little_z,13.0751,10.3699,8.6701,0.754460,0.878648
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,thumb_z,25.4010,20.4922,27.9561,-0.818294,0.380345
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,index_z,30.9030,24.9444,20.5430,0.369496,0.635860
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,middle_z,26.5236,22.6856,16.8862,0.470968,0.736031
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,ring_z,27.2233,20.1200,16.6359,0.348934,0.679232
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,little_z,28.1894,17.9413,17.6062,0.280505,0.676687
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,thumb_z,15.2215,12.1555,16.7526,0.347055,0.656945
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,index_z,26.5850,20.8779,17.6725,0.533385,0.735506
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,middle_z,20.9042,16.2069,13.3086,0.671389,0.820418
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,ring_z,19.8872,15.5310,12.1529,0.652549,0.810466
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,little_z,19.0382,14.5044,11.8907,0.671823,0.821619
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,thumb_z,30.5623,26.4855,40.8202,-0.837938,0.345304
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,index_z,32.6809,26.4428,19.4412,0.270230,0.528042
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,middle_z,26.2693,21.3168,16.8636,0.454343,0.731785
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,ring_z,26.5745,21.5094,17.0481,0.403158,0.692330
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,little_z,26.3486,19.7441,16.4657,0.401203,0.651404
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,thumb_z,17.2662,13.3163,23.0614,0.413389,0.670224
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,index_z,26.3496,19.9985,15.6748,0.525600,0.763116
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,middle_z,17.9024,13.8237,11.4924,0.746577,0.876543
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,ring_z,18.3825,13.7884,11.7928,0.714413,0.857659
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,little_z,18.0511,13.4292,11.2805,0.718956,0.851754
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,thumb_z,19.6220,15.7054,21.0757,0.315839,0.704585
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,index_z,27.3683,18.8911,17.9495,0.306114,0.709283
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,middle_z,19.9944,16.4266,13.4505,0.508154,0.781449
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,ring_z,23.7174,17.3191,16.2658,0.114773,0.638965
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,little_z,24.1401,17.8015,18.4066,-0.130382,0.563087
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,thumb_z,21.1490,17.6078,22.7158,0.205213,0.828675
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,index_z,20.6292,15.8026,13.5296,0.605766,0.778526
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,middle_z,16.5766,12.7259,11.1513,0.661933,0.828787
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,ring_z,13.3154,10.2868,9.1319,0.720986,0.849396
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,little_z,15.7590,12.2643,12.0161,0.518267,0.745744
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,thumb_z,20.7348,15.0490,27.1167,-0.023657,0.381694
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,index_z,30.3274,23.3228,19.9963,0.307012,0.566960
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,middle_z,28.0067,22.0628,18.1266,0.455055,0.689691
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,ring_z,34.0581,25.6298,22.0001,0.094065,0.430242
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,little_z,38.3910,30.4931,21.4573,-0.002774,0.328334
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,thumb_z,13.1352,10.0638,17.1781,0.589200,0.794602
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,index_z,26.7738,17.4577,17.6532,0.459900,0.748396
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,middle_z,19.5329,14.9154,12.6422,0.734929,0.870816
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,ring_z,18.3579,13.2228,11.8584,0.736792,0.865471
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,little_z,20.9691,14.8228,11.7199,0.700840,0.843615
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,thumb_z,17.4151,13.3683,23.4163,0.270629,0.599314
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,index_z,34.5393,23.0860,23.6530,0.068002,0.497621
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,middle_z,28.4386,22.1289,19.2217,0.398416,0.685546
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,ring_z,24.1263,16.9996,16.7516,0.413975,0.719779
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,little_z,26.6369,16.6052,17.5736,0.330598,0.605994
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,thumb_z,14.1530,10.7804,19.0301,0.518280,0.725244
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,index_z,23.7438,17.8939,16.2601,0.559559,0.777716
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,middle_z,21.4560,16.2011,14.5022,0.657566,0.845556
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,ring_z,19.4202,13.4144,13.4840,0.620299,0.813017
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,little_z,21.0414,14.6133,13.8820,0.582296,0.767789
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,thumb_z,23.8339,19.8941,29.5336,-0.587088,0.722670
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,index_z,30.9088,23.6207,20.4932,0.216652,0.551949
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,middle_z,26.3090,20.8571,16.9011,0.319803,0.656208
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,ring_z,26.0177,21.2149,17.1803,0.335486,0.627361
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,little_z,22.4858,16.3397,14.7281,0.304403,0.576310
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,thumb_z,11.1351,8.9790,13.7980,0.653583,0.809393
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,index_z,25.2884,18.9686,16.7667,0.475635,0.689706
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,middle_z,17.0721,13.5318,10.9672,0.713582,0.845897
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,ring_z,14.7001,11.7838,9.7069,0.787868,0.888123
+"Ridge-Temporal(lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,little_z,14.6186,10.8503,9.5751,0.705996,0.843475
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,thumb_z,20.2021,16.2330,21.5469,0.113320,0.680592
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,index_z,26.8075,21.5807,16.6265,0.507621,0.784355
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,middle_z,19.3761,15.0461,12.9997,0.677402,0.857710
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,ring_z,20.5558,16.9498,12.9530,0.654677,0.883300
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,zero_shot,little_z,25.5679,23.3733,15.2829,0.410406,0.894638
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,thumb_z,13.2035,10.5333,14.0825,0.621249,0.855325
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,index_z,21.7921,16.7219,13.5158,0.674626,0.824565
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,middle_z,16.4041,12.2841,11.0057,0.768776,0.884413
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,ring_z,14.4327,11.0156,9.0946,0.829765,0.913081
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",0,Sub001,personalized,little_z,12.9811,8.7381,7.7593,0.848020,0.926322
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,thumb_z,26.9389,23.7147,32.1681,-0.681965,0.749297
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,index_z,22.4096,16.9489,16.2136,0.538309,0.786631
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,middle_z,17.9160,14.1994,11.7834,0.714534,0.860299
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,ring_z,17.9020,14.7248,11.4774,0.702878,0.864862
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,zero_shot,little_z,23.2501,18.8503,13.9456,0.519290,0.793929
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,thumb_z,16.5999,13.7779,19.8222,0.361339,0.837442
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,index_z,18.3600,13.5001,13.2836,0.690098,0.832729
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,middle_z,15.6373,11.9227,10.2847,0.782532,0.887576
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,ring_z,14.6217,11.4850,9.3743,0.801788,0.898344
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",1,Sub002,personalized,little_z,15.6164,11.5707,9.3668,0.783132,0.885060
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,thumb_z,22.5858,18.0366,30.4067,0.062539,0.633023
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,index_z,24.4887,19.3695,17.4567,0.447925,0.670113
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,middle_z,22.9944,18.3764,18.2388,0.274934,0.590551
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,ring_z,19.2932,15.5033,18.7184,0.133155,0.691116
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,zero_shot,little_z,23.2297,18.7270,23.9080,-0.341248,0.608832
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,thumb_z,16.9631,13.3383,22.8369,0.471203,0.812561
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,index_z,20.1726,14.6111,14.3800,0.625380,0.795596
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,middle_z,15.9235,12.2733,12.6302,0.652298,0.811300
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,ring_z,11.9586,9.0012,11.6024,0.666960,0.830194
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",2,Sub003,personalized,little_z,13.0709,9.8746,13.4526,0.575347,0.791713
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,thumb_z,19.1896,15.4604,27.4561,0.018666,0.601508
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,index_z,31.8726,25.2594,18.0122,0.525601,0.749253
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,middle_z,23.7946,18.6045,16.4021,0.538283,0.748193
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,ring_z,20.6315,15.5939,17.8369,0.381873,0.645326
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,zero_shot,little_z,23.1025,16.9364,18.0028,0.302395,0.556744
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,thumb_z,16.9239,13.7585,24.2145,0.236713,0.721352
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,index_z,28.2389,20.5227,15.9587,0.627606,0.795403
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,middle_z,21.3313,15.8304,14.7041,0.628931,0.800952
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,ring_z,17.8296,13.1764,15.4145,0.538362,0.739443
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",3,Sub004,personalized,little_z,19.9431,13.8624,15.5409,0.480150,0.694062
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,thumb_z,43.1883,39.0890,72.6805,-9.286070,0.154404
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,index_z,35.1971,28.7975,30.2112,-0.613648,-0.139859
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,middle_z,35.3204,30.4135,29.9491,-0.705617,0.033621
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,ring_z,34.0037,28.7595,28.3713,-0.668392,0.035917
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,zero_shot,little_z,37.5331,32.1800,28.1998,-1.043763,0.009928
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,thumb_z,9.9205,7.9236,16.6950,0.457267,0.702684
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,index_z,19.4625,15.2703,16.7055,0.506610,0.712658
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,middle_z,16.7979,12.5455,14.2433,0.614223,0.787121
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,ring_z,14.8935,11.1923,12.4265,0.679935,0.827572
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",4,Sub005,personalized,little_z,16.8558,12.1361,12.6643,0.587808,0.769310
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,thumb_z,20.4197,16.2000,26.4579,-0.121984,0.411621
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,index_z,32.4354,25.9133,19.1837,0.319995,0.566830
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,middle_z,25.8002,21.1802,15.8429,0.524907,0.743186
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,ring_z,31.0297,24.6565,18.2674,0.361310,0.615185
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,zero_shot,little_z,32.6124,22.1867,18.3349,0.246221,0.496278
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,thumb_z,17.9933,13.7812,23.3140,0.128817,0.607539
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,index_z,29.9471,23.1321,17.7120,0.420326,0.648337
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,middle_z,22.7321,17.3548,13.9589,0.631185,0.795584
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,ring_z,24.8342,18.7594,14.6201,0.590894,0.782268
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",5,Sub006,personalized,little_z,26.5657,18.7359,14.9354,0.499828,0.725066
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,thumb_z,21.3200,18.4350,43.5375,-2.287468,0.627144
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,index_z,20.0244,15.8977,16.7279,0.427060,0.689685
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,middle_z,26.7552,21.7004,20.2236,0.217535,0.534474
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,ring_z,18.8723,15.0118,15.9381,0.414535,0.710660
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,zero_shot,little_z,19.7299,15.9704,16.0028,0.299309,0.612873
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,thumb_z,11.6198,9.2810,23.7286,0.023481,0.719185
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,index_z,17.0141,13.4833,14.2131,0.586374,0.770879
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,middle_z,18.9318,15.2805,14.3101,0.608229,0.804613
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,ring_z,13.9641,11.0904,11.7930,0.679461,0.855586
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",6,Sub007,personalized,little_z,13.8011,10.8948,11.1940,0.657151,0.822701
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,thumb_z,16.5796,13.1162,33.2318,-0.746876,0.606949
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,index_z,21.3212,15.9208,18.4414,0.437569,0.763589
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,middle_z,17.4128,13.5722,15.3711,0.564807,0.840217
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,ring_z,14.3699,10.7671,11.0148,0.757113,0.881813
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,zero_shot,little_z,16.2500,13.0184,11.9238,0.708905,0.892049
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,thumb_z,8.5421,6.6288,17.1215,0.536296,0.743359
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,index_z,17.3034,13.1324,14.9662,0.629570,0.794186
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,middle_z,12.6893,9.9541,11.2014,0.768890,0.882090
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,ring_z,12.6355,9.8026,9.6853,0.812205,0.906816
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",7,Sub008,personalized,little_z,11.9585,8.0333,8.7748,0.842355,0.919590
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,thumb_z,21.8765,18.5054,21.4000,0.328063,0.795434
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,index_z,22.5639,16.4545,16.8596,0.403272,0.644058
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,middle_z,18.8196,14.1040,13.6487,0.495507,0.714896
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,ring_z,18.1877,12.5382,13.1665,0.480348,0.694101
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,zero_shot,little_z,23.3475,16.7640,16.1559,0.269120,0.726688
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,thumb_z,13.4567,10.4727,13.1636,0.745757,0.864473
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,index_z,20.4848,15.1079,15.3061,0.508174,0.722831
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,middle_z,15.4550,11.4919,11.2085,0.659771,0.814344
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,ring_z,13.0329,8.9092,9.4348,0.733167,0.858885
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",8,Sub009,personalized,little_z,14.6779,10.5029,10.1568,0.711135,0.850296
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,thumb_z,14.2302,10.5173,19.4484,0.509403,0.741801
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,index_z,21.4186,16.7661,14.1975,0.583922,0.766015
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,middle_z,18.7600,14.6536,12.8052,0.689777,0.833119
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,ring_z,22.5060,15.6685,14.5376,0.500474,0.709829
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,zero_shot,little_z,23.0780,14.7550,15.2421,0.272716,0.562530
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,thumb_z,15.4568,12.0014,21.1247,0.421187,0.807431
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,index_z,18.3397,14.0366,12.1567,0.694946,0.834308
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,middle_z,15.0456,11.5082,10.2698,0.800463,0.894945
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,ring_z,16.5388,12.3438,10.6831,0.730245,0.854743
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",9,Sub010,personalized,little_z,17.1074,12.3611,11.2987,0.600353,0.780422
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,thumb_z,25.2893,21.3019,25.0055,0.035682,0.549481
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,index_z,24.2308,19.0152,14.9523,0.530922,0.729129
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,middle_z,22.3404,16.2987,14.8638,0.431614,0.712403
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,ring_z,20.0137,15.2337,13.3691,0.488117,0.702519
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,zero_shot,little_z,22.7695,18.5864,15.7253,0.525581,0.740720
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,thumb_z,19.5330,16.2811,19.3138,0.424711,0.655944
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,index_z,21.0433,15.8084,12.9854,0.646216,0.807557
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,middle_z,16.0066,12.0201,10.6497,0.708220,0.846506
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,ring_z,14.9892,11.1847,10.0127,0.712875,0.847772
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",10,Sub011,personalized,little_z,17.6305,13.7733,12.1762,0.715565,0.851369
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,thumb_z,19.4909,15.1938,22.7568,0.268635,0.560707
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,index_z,31.4925,21.4831,19.5887,0.195963,0.591750
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,middle_z,20.7965,15.1732,14.8175,0.529029,0.804869
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,ring_z,20.3610,14.1532,14.7978,0.444365,0.739041
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,zero_shot,little_z,24.3252,15.2765,17.2970,0.272990,0.596561
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,thumb_z,17.8763,14.1009,20.8716,0.384786,0.757825
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,index_z,24.3094,18.1260,15.1207,0.520916,0.724406
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,middle_z,16.3103,12.4473,11.6211,0.710305,0.845535
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,ring_z,15.4958,12.2275,11.2619,0.678175,0.853700
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",11,Sub012,personalized,little_z,18.7789,14.6964,13.3531,0.566724,0.790125
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,thumb_z,47.0046,43.1425,49.8334,-4.039128,0.456350
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,index_z,28.6561,21.8006,19.3090,0.273543,0.524250
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,middle_z,21.4415,16.6575,15.3892,0.553144,0.743810
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,ring_z,21.5885,16.4311,15.5505,0.490325,0.720724
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,zero_shot,little_z,19.2476,13.9281,12.7885,0.510809,0.728523
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,thumb_z,16.7452,13.8422,17.7530,0.360474,0.688897
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,index_z,24.3603,17.3485,16.4144,0.475024,0.704972
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,middle_z,19.1394,14.4889,13.7369,0.643949,0.804542
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,ring_z,17.2058,12.8702,12.3936,0.676258,0.826025
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",12,Sub013,personalized,little_z,16.0885,11.8020,10.6896,0.658212,0.819895
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,thumb_z,40.5275,38.5790,70.8164,-6.058081,0.621236
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,index_z,22.2314,16.0142,15.1997,0.582070,0.783526
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,middle_z,18.9941,14.8395,12.9292,0.653473,0.823978
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,ring_z,16.6774,13.0972,11.5419,0.641276,0.838990
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,zero_shot,little_z,15.7745,11.6614,11.1244,0.644712,0.836191
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,thumb_z,18.8595,15.6907,32.9545,-0.528442,0.696289
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,index_z,20.3711,13.9770,13.9278,0.649090,0.815042
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,middle_z,17.1139,12.1042,11.6493,0.718685,0.849868
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,ring_z,13.7436,9.4911,9.5115,0.756385,0.869856
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",13,Sub014,personalized,little_z,13.1410,7.9181,9.2672,0.753438,0.869468
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,thumb_z,23.4789,18.2259,22.8997,-0.197625,0.374597
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,index_z,28.7235,23.5831,20.2471,0.098616,0.566105
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,middle_z,19.8409,15.6534,13.1033,0.473807,0.690012
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,ring_z,19.2983,14.9540,12.8372,0.475031,0.704294
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,zero_shot,little_z,22.9607,17.5320,15.2252,0.242818,0.565389
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,thumb_z,28.8985,25.1757,28.1856,-0.814330,0.589613
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,index_z,19.7460,14.9652,13.9189,0.574014,0.765863
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,middle_z,16.1662,12.4864,10.6765,0.650666,0.812319
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,ring_z,12.8894,9.3745,8.5740,0.765815,0.876343
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",14,Sub015,personalized,little_z,14.3565,11.1646,9.5198,0.703974,0.840124
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,thumb_z,31.0055,26.1310,34.1245,-1.709199,0.226426
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,index_z,31.7730,24.4159,21.1213,0.333495,0.583306
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,middle_z,24.2062,19.9544,15.4109,0.559374,0.784666
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,ring_z,23.2586,16.5984,14.2131,0.524760,0.778348
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,zero_shot,little_z,23.4904,16.0040,14.6714,0.500382,0.754527
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,thumb_z,14.8478,11.8460,16.3414,0.378719,0.687273
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,index_z,26.6156,21.2756,17.6929,0.532309,0.731649
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,middle_z,19.7857,15.0028,12.5966,0.705612,0.843078
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,ring_z,17.1707,12.5087,10.4928,0.740988,0.864738
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",15,Sub016,personalized,little_z,18.3734,12.9995,11.4754,0.694344,0.843993
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,thumb_z,26.6472,22.4018,35.5909,-0.397203,0.364262
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,index_z,32.9134,25.5266,19.5795,0.259810,0.510654
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,middle_z,26.4514,20.5288,16.9805,0.446750,0.711156
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,ring_z,25.1552,19.5000,16.1376,0.465209,0.719983
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,zero_shot,little_z,22.8991,16.8751,14.3100,0.547726,0.742245
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,thumb_z,18.9695,14.9638,25.3364,0.291940,0.572629
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,index_z,26.9538,21.5669,16.0342,0.503594,0.723967
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,middle_z,18.2272,14.6336,11.7009,0.737298,0.869132
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,ring_z,16.4054,13.0450,10.5244,0.772541,0.885317
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",16,Sub017,personalized,little_z,17.5847,13.4837,10.9889,0.733294,0.864817
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,thumb_z,25.5473,21.5837,27.4399,-0.159740,0.603744
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,index_z,28.3383,19.8663,18.5856,0.256057,0.685654
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,middle_z,22.8436,18.8509,15.3672,0.357990,0.780090
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,ring_z,25.2073,19.8785,17.2876,0.000066,0.708668
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,zero_shot,little_z,26.0307,21.0946,19.8482,-0.314377,0.656868
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,thumb_z,16.6977,13.0504,17.9346,0.504572,0.787692
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,index_z,21.8972,16.2818,14.3612,0.555811,0.754098
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,middle_z,15.9827,12.5535,10.7517,0.685725,0.832136
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,ring_z,15.0369,11.5170,10.3126,0.644175,0.804928
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",17,Sub018,personalized,little_z,16.6308,12.6724,12.6808,0.463498,0.703737
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,thumb_z,25.2560,17.9296,33.0295,-0.518745,0.214826
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,index_z,27.9219,22.1683,18.4103,0.412584,0.648385
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,middle_z,25.3945,19.2347,16.4360,0.551969,0.774250
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,ring_z,23.4511,16.8401,15.1484,0.570481,0.783614
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,zero_shot,little_z,28.8491,22.4618,16.1242,0.433749,0.692256
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,thumb_z,16.8977,12.7345,22.0987,0.320148,0.605935
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,index_z,21.5944,16.4591,14.2383,0.648650,0.807599
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,middle_z,21.4277,15.2663,13.8686,0.681008,0.825740
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,ring_z,17.0655,12.2912,11.0236,0.772547,0.880098
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",18,Sub019,personalized,little_z,20.1603,14.8669,11.2679,0.723473,0.851457
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,thumb_z,21.6998,16.5204,29.1775,-0.132424,0.373459
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,index_z,35.8853,22.7922,24.5748,-0.006051,0.483272
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,middle_z,30.3747,21.9196,20.5303,0.313718,0.708214
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,ring_z,27.3323,20.5290,18.9776,0.247880,0.768458
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,zero_shot,little_z,26.9862,16.6491,17.8041,0.312925,0.699551
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,thumb_z,15.9525,11.8473,21.4497,0.387997,0.689309
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,index_z,24.6687,18.0543,16.8935,0.524576,0.736630
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,middle_z,21.7247,15.9916,14.6838,0.648934,0.822229
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,ring_z,19.3964,13.2163,13.4675,0.621229,0.817006
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",19,Sub020,personalized,little_z,22.1427,13.5878,14.6086,0.537428,0.766519
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,thumb_z,20.7931,16.8358,25.7657,-0.207951,0.644435
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,index_z,32.0789,23.5700,21.2690,0.156220,0.612501
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,middle_z,29.0194,21.3323,18.6423,0.172435,0.762524
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,ring_z,23.6254,16.9908,15.6005,0.452073,0.791500
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,zero_shot,little_z,20.7764,14.8242,13.6085,0.406147,0.762501
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,thumb_z,14.0680,11.2800,17.4323,0.447063,0.783500
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,index_z,23.6051,17.5299,15.6507,0.543119,0.743917
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,middle_z,18.2839,13.7827,11.7457,0.671479,0.823752
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,ring_z,16.7751,12.6539,11.0771,0.723755,0.854167
+"BioMLP-Temporal(b24-f64, lags=(5, 10), ema=0.25, norm=ps_uda)",20,Sub021,personalized,little_z,16.3437,11.7717,10.7051,0.632514,0.797534

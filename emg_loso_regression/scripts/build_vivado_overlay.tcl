@@ -7,7 +7,7 @@
 #   vivado -mode batch -source scripts/build_vivado_overlay.tcl
 #
 # Variáveis de ambiente opcionais:
-#   MODEL=all       (all | biomlp_temporal | ridge_temporal; padrão: all)
+#   MODEL=all       (all | mld | biomlp_temporal | ridge_temporal | mld_biomlp_temporal | mld_ridge_temporal; padrão: all)
 #   CLK_MHZ=50      (frequência do FCLK_CLK0 em MHz; padrão: 50)
 #   JOBS=4          (threads de síntese/implementação; padrão: 4)
 
@@ -47,20 +47,22 @@ set clk_mhz   [get_env_default "CLK_MHZ" "50"]
 set jobs      [get_env_default "JOBS"    "4"]
 
 set all_models {
-    {biomlp_temporal bio biomlp_temporal_infer}
-    {ridge_temporal  rdg ridge_temporal_infer}
+    {biomlp_temporal     bio  biomlp_temporal_infer}
+    {ridge_temporal      rdg  ridge_temporal_infer}
+    {mld_biomlp_temporal mbio mld_biomlp_temporal_infer}
+    {mld_ridge_temporal  mrdg mld_ridge_temporal_infer}
 }
 
 set models {}
 foreach m $all_models {
     set m_name [lindex $m 0]
-    if {$model_sel eq "all" || $model_sel eq $m_name} {
+    if {$model_sel eq "all" || $model_sel eq $m_name || ($model_sel eq "mld" && [string match "mld_*" $m_name])} {
         lappend models $m
     }
 }
 
 if {[llength $models] == 0} {
-    puts "ERROR: MODEL='$model_sel' invalido. Use 'all', 'biomlp_temporal' ou 'ridge_temporal'."
+    puts "ERROR: MODEL='$model_sel' invalido. Use 'all', 'mld', 'biomlp_temporal', 'ridge_temporal', 'mld_biomlp_temporal' ou 'mld_ridge_temporal'."
     exit 1
 }
 
